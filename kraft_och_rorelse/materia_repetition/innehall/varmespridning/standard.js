@@ -18,7 +18,7 @@ Bok.niva('standard', {
         {
           titel: 'Repetition: Värmespridning',
           block: [
-            { typ: 'text', text: 'Det här är en repetition. Du bygger vidare på text B: värme flödar alltid från varmt till kallt. Nu ser du hur det går till.' },
+            { typ: 'text', text: 'Det här är en repetition. Du bygger vidare på text D: värme flödar alltid från varmt till kallt. Nu ser du hur det går till.' },
             { typ: 'rubrik', text: 'Det här repeterar du' },
             { typ: 'punkter', punkter: [
               '*Ledning*, *strömning* och *strålning* – värmens tre vägar',

@@ -87,7 +87,16 @@ const TEXTER = {
   '2iiic': { kap: 'kap2', kalla: 'Kap2-III-C-Ljuset-bryts-alla-nivaer-v2.md', mapp: 'ljuset-bryts', figurer: './kap2-figurer-iiic.js',
             titel: 'C: Ljuset bryts', order: 'Arbetsorder 38 (2026-11-25)', sidmapp: 'ljud_och_ljus/ljusets_vag', sida: 'III. Ljusets väg', grundform: {} },
   '2iiid': { kap: 'kap2', kalla: 'Kap2-III-D-Linser-och-bilder-alla-nivaer-v2.md', mapp: 'linser-och-bilder', figurer: './kap2-figurer-iiid.js',
-            titel: 'D: Linser och bilder', order: 'Arbetsorder 38 (2026-11-25)', sidmapp: 'ljud_och_ljus/ljusets_vag', sida: 'III. Ljusets väg', grundform: {} }
+            titel: 'D: Linser och bilder', order: 'Arbetsorder 38 (2026-11-25)', sidmapp: 'ljud_och_ljus/ljusets_vag', sida: 'III. Ljusets väg', grundform: {} },
+  // Kapitel 2, avsnitt IV Ljus vi ser och ljus vi inte ser (arbetsorder 40, 2026-11-26): --text 2iva (2ivb, 2ivc, 2ivd)
+  '2iva': { kap: 'kap2', kalla: 'Kap2-IV-A-Ogat-och-synen-alla-nivaer-v2.md', mapp: 'ogat-och-synen', figurer: './kap2-figurer-iva.js',
+            titel: 'A: Ögat och synen', order: 'Arbetsorder 40 (2026-11-26)', sidmapp: 'ljud_och_ljus/ljus_vi_ser_och_inte_ser', sida: 'IV. Ljus vi ser och ljus vi inte ser', grundform: {} },
+  '2ivb': { kap: 'kap2', kalla: 'Kap2-IV-B-Optiska-instrument-alla-nivaer-v2.md', mapp: 'optiska-instrument', figurer: './kap2-figurer-ivb.js',
+            titel: 'B: Optiska instrument', order: 'Arbetsorder 40 (2026-11-26)', sidmapp: 'ljud_och_ljus/ljus_vi_ser_och_inte_ser', sida: 'IV. Ljus vi ser och ljus vi inte ser', grundform: {} },
+  '2ivc': { kap: 'kap2', kalla: 'Kap2-IV-C-Farger-alla-nivaer-v3.md', mapp: 'farger', figurer: './kap2-figurer-ivc.js',
+            titel: 'C: Färger', order: 'Arbetsorder 40 (2026-11-26)', sidmapp: 'ljud_och_ljus/ljus_vi_ser_och_inte_ser', sida: 'IV. Ljus vi ser och ljus vi inte ser', grundform: {} },
+  '2ivd': { kap: 'kap2', kalla: 'Kap2-IV-D-Elektromagnetiska-spektrumet-alla-nivaer-v3.md', mapp: 'elektromagnetiska-spektrumet', figurer: './kap2-figurer-ivd.js',
+            titel: 'D: Det elektromagnetiska spektrumet', order: 'Arbetsorder 40 (2026-11-26)', sidmapp: 'ljud_och_ljus/ljus_vi_ser_och_inte_ser', sida: 'IV. Ljus vi ser och ljus vi inte ser', grundform: {} }
 };
 if (!TEXTER[TEXT]) { console.error('okänd text: ' + TEXT + ' (' + Object.keys(TEXTER).join(', ') + ')'); process.exit(1); }
 const KAP = TEXTER[TEXT].kap || 'kap3';

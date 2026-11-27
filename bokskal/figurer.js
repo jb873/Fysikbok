@@ -3279,6 +3279,76 @@
     const axel3 = (x1, x2, y) => `<line class="fig-ljus-axel" data-axel="" x1="${f(x1)}" y1="${f(y)}" x2="${f(x2)}" y2="${f(y)}"/>`;
     const fPunkt = (x, y, t = 'F', data = '') => `<circle class="fig-ljus-brannpunkt" ${data} data-namn="${t}" cx="${f(x)}" cy="${f(y)}" r="3.2"/>` + LT(x, y + 24, t, 'fig-mitt');
     // </III-HJALP>
+    // <IV-HJALP arbetsorder 40>
+    // ---- Kapitel 2 avsnitt IV Ljus vi ser och ljus vi inte ser (arbetsorder 40): samma regler, och spektralfärger där
+    // färgen är poängen (CSS-variablerna --spektrum-* i bok.css). Strålar som visar vägen är #c2410c som förut. ----
+    // färgerna i spektrumet med en typisk våglängd (nm) och gränserna mot grannfärgen
+    const SPEK4 = [['violett', 415, 380], ['blatt', 465, 450], ['cyan', 495, 485], ['gront', 530, 500], ['gult', 578, 565], ['orange', 605, 590], ['rott', 670, 620]];
+    const fargAv4 = nm => { let k = SPEK4[0][0]; SPEK4.forEach(([n, , g]) => { if (nm >= g) k = n; }); return k; };
+    let id4 = 0;
+    // ett band i spektralfärger från lam0 till lam1 (nm) mellan x0 och x1 (vågrätt) eller y0 och y1 (lodrätt)
+    const spekGrad4 = (lam0, lam1, lodrat = false) => { const id = 'fig-spek-' + (++ljusNr) + '-' + (++id4);
+      const st = SPEK4.map(([n, nm]) => [n, nm]).concat([['rott', 740]]).filter(([, nm]) => nm >= lam0 - 30 && nm <= lam1 + 30);
+      return { id, defs: `<defs><linearGradient id="${id}" x1="0" y1="0" x2="${lodrat ? 0 : 1}" y2="${lodrat ? 1 : 0}">` +
+        st.map(([n, nm]) => `<stop offset="${f(Math.min(1, Math.max(0, (nm - lam0) / (lam1 - lam0))) * 1000) / 1000}" data-nm="${nm}" style="stop-color: var(--spektrum-${n})"/>`).join('') + '</linearGradient></defs>' }; };
+    const spekBand4 = (x0, y0, w, h, lam0, lam1, data = '', lodrat = false) => { const g = spekGrad4(lam0, lam1, lodrat);
+      return g.defs + `<rect class="fig-spek-band" ${data} data-lam0="${lam0}" data-lam1="${lam1}" x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" style="fill: url(#${g.id})"/>`; };
+    // en färgad stråle (spektralfärg) med spets
+    const fStr4 = (a, b, farg, data = '', spets = true, k = '') => `<line class="fig-ljus-farg fig-spek fig-spek-${farg} ${k}" data-farg="${farg}" ${data} x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>` +
+      (spets && Math.hypot(b[0] - a[0], b[1] - a[1]) > 34 ? stralSpets(a[0], a[1], b[0], b[1], 'fig-spek-' + farg) : '');
+    // vitt ljus: en vit stråle med tunn grå kant (färgregeln, arbetsorder 40)
+    const vitt4 = (a, b, data = '', spets = true) => `<g class="fig-spek-vitt" ${data} data-x1="${f(a[0])}" data-y1="${f(a[1])}" data-x2="${f(b[0])}" data-y2="${f(b[1])}"><line class="fig-spek-vitt-kant" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>` +
+      `<line class="fig-spek-vitt-inne" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>` + (spets && Math.hypot(b[0] - a[0], b[1] - a[1]) > 34 ? stralSpets(a[0], a[1], b[0], b[1], 'fig-spek-vitt-spets') : '') + '</g>';
+    // en våg längs en linje från a till b (sinus, amplitud amp, våglängd lam, fas i varv); k = klass
+    const vag4 = (a, b, amp, lam, fas = 0, k = 'fig-vag4', data = '') => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]], p = [];
+      for (let t = 0; t <= L + 0.01; t += Math.min(2, lam / 12)) { const y = amp * Math.sin(2 * Math.PI * (t / lam + fas)); p.push(f(a[0] + u[0] * t + n[0] * y) + ',' + f(a[1] + u[1] * t + n[1] * y)); }
+      return `<polyline class="${k}" ${data} data-amp="${amp}" data-lam="${f(lam)}" data-fas="${f(fas * 1000) / 1000}" data-rikt="${f(Math.atan2(u[1], u[0]) / GR)}" points="${p.join(' ')}"/>`; };
+    // en våg vars våglängd ändras från lam0 till lam1 (geometriskt) längs x
+    const vagSvep4 = (x0, x1, yc, amp, lam0, lam1, k = 'fig-vag4', data = '') => { const p = []; let fas = 0;
+      for (let x = x0; x <= x1 + 0.01; x += 0.5) { const lam = lam0 * Math.pow(lam1 / lam0, (x - x0) / (x1 - x0)); p.push(f(x) + ',' + f(yc - amp * Math.sin(fas))); fas += 0.5 / lam * 2 * Math.PI; }
+      return `<polyline class="${k}" ${data} data-lam0="${lam0}" data-lam1="${lam1}" points="${p.join(' ')}"/>`; };
+    // en vit yta (skärm, papper) och en enkel tunn pil i text (riktning)
+    const pil4 = (a, b, k = '', data = '') => riktPil(a[0], a[1], b[0], b[1], k, data);
+    // ögat i genomskärning sett från sidan, med framsidan åt vänster (ljuset kommer från vänster): klotet, hornhinnan,
+    // regnbågshinnan, pupillen, linsen (rx: tjocklek), linsens trådar och muskeln, glaskroppen, näthinnan, gula fläcken
+    // (på axeln, mitt emot linsen), blinda fläcken (där synnerven går ut) och synnerven. R: klotets radie; lang: hur
+    // mycket längre (> 1) eller kortare (< 1) än vanligt ögat är (synfel). Svarar med mått som figurerna räknar med.
+    const oga4 = (cx, cy, R, o = {}) => { const lang = o.lang || 1, rx = R * lang, lx = cx - rx * 0.62, lrx = o.linsRx || R * 0.11, lry = R * 0.34, pw = o.pupill || R * 0.2;
+      const xC = cx - rx - R * 0.1, xI = cx - rx * 0.78, nervV = o.nervV == null ? 16 : o.nervV, bl = [cx + rx * Math.cos(nervV * GR), cy + R * Math.sin(nervV * GR)];
+      const gul = [cx + rx, cy], musk = o.muskel || 'avslappnad', tradSpand = musk === 'avslappnad';
+      let t = `<g class="fig-oga4" data-cx="${f(cx)}" data-cy="${f(cy)}" data-rx="${f(rx)}" data-ry="${f(R)}" data-hornhinna="${f(xC)}" data-lins="${f(lx)}" data-lins-rx="${f(lrx)}" data-nathinna="${f(cx + rx)}" ` +
+        `data-gul="${f(gul[0])},${f(gul[1])}" data-blind="${f(bl[0])},${f(bl[1])}" data-muskel="${musk}">`;
+      t += `<ellipse class="fig-ljus-ogat" cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(R)}"/>`;
+      // synnerven ut bakåt från blinda fläcken
+      if (o.nerv !== false) t += `<path class="fig-oga4-nerv" d="M${f(bl[0] - 3)} ${f(bl[1] - 7)} Q${f(bl[0] + 30)} ${f(bl[1] - 6)} ${f(bl[0] + 44)} ${f(bl[1] + 12)} L${f(bl[0] + 42)} ${f(bl[1] + 28)} Q${f(bl[0] + 24)} ${f(bl[1] + 10)} ${f(bl[0] - 3)} ${f(bl[1] + 7)} Z"/>`;
+      // näthinnan längs baksidan
+      t += `<path class="fig-ljus-nathinna" d="M${f(cx + rx * Math.cos(-62 * GR))} ${f(cy + R * Math.sin(-62 * GR))} A${f(rx)} ${f(R)} 0 0 1 ${f(cx + rx * Math.cos(62 * GR))} ${f(cy + R * Math.sin(62 * GR))}"/>`;
+      // hornhinnan: en kraftigare buktad båge framför klotet
+      const hc = [cx - rx * 0.55, cy], hr = Math.hypot(xC - hc[0], 0), ha = Math.asin(Math.min(0.95, R * 0.62 / hr));
+      t += `<path class="fig-oga4-hornhinna" d="M${f(hc[0] - hr * Math.cos(ha))} ${f(cy - hr * Math.sin(ha))} A${f(hr)} ${f(hr)} 0 0 0 ${f(hc[0] - hr * Math.cos(ha))} ${f(cy + hr * Math.sin(ha))}"/>`;
+      // regnbågshinnan (två bitar) och pupillen mellan dem
+      t += `<line class="fig-ljus-iris" x1="${f(xI)}" y1="${f(cy - R * 0.6)}" x2="${f(xI)}" y2="${f(cy - pw / 2)}"/><line class="fig-ljus-iris" x1="${f(xI)}" y1="${f(cy + pw / 2)}" x2="${f(xI)}" y2="${f(cy + R * 0.6)}"/>`;
+      // muskeln runt linsen (avslappnad: tunn och långt ut; sammandragen: tjock och närmare linsen) och trådarna
+      const mY = musk === 'avslappnad' ? R * 0.74 : R * 0.6, mR = musk === 'avslappnad' ? [5, 9] : [8, 8];
+      if (!o.enkel) [-1, 1].forEach(sg => { const my = cy + sg * mY;
+        t += `<ellipse class="fig-oga4-muskel" data-sida="${sg}" cx="${f(lx)}" cy="${f(my)}" rx="${mR[0]}" ry="${mR[1]}"/>`;
+        const y0 = cy + sg * lry * 0.92, y1 = my - sg * mR[1];
+        t += tradSpand ? `<line class="fig-oga4-trad" data-spand="1" x1="${f(lx)}" y1="${f(y0)}" x2="${f(lx)}" y2="${f(y1)}"/>`
+          : `<path class="fig-oga4-trad" data-spand="0" d="M${f(lx)} ${f(y0)} Q${f(lx + 6)} ${f((y0 + y1) / 2 - sg * 1)} ${f(lx - 1)} ${f((y0 + y1) / 2)} T${f(lx)} ${f(y1)}"/>`; });
+      t += `<ellipse class="fig-ljus-ogonlins" cx="${f(lx)}" cy="${f(cy)}" rx="${f(lrx)}" ry="${f(lry)}"/>`;
+      if (o.flackar !== false) t += `<circle class="fig-oga4-gul" cx="${f(gul[0] - 2.5)}" cy="${f(gul[1])}" r="4"/><circle class="fig-oga4-blind" cx="${f(bl[0] - 2.5)}" cy="${f(bl[1])}" r="3.6"/>`;
+      return { s: t + '</g>', xC, xI, lx, lrx, lry, xN: cx + rx, gul, bl, c: [cx, cy], rx, R, muskY: mY, pw,
+        nat: y => cx + rx * Math.sqrt(Math.max(0, 1 - ((y - cy) / R) ** 2)) };   // näthinnans x vid höjden y
+    };
+    // tunna linser i följd (paraxialt, axeln y = yA): en stråle med lutningen u (dy/dx) som träffar den första linsen i
+    // höjden y0; L = [[x, f], …] (f > 0 samlande, < 0 spridande). Svarar med träffpunkterna och lutningen efter den sista.
+    const genomLinser4 = (y0, u, L, yA) => { let y = y0, x = L[0][0]; const pts = [];
+      L.forEach(([xl, fl], i) => { if (i) { y += u * (xl - x); x = xl; } pts.push([x, y]); u -= (y - yA) / fl; });
+      return { pts, u }; };
+    // en termometer (lodrät): kulan nederst vid (x, y), vätskan till höjden h (data-temp)
+    const termometer4 = (x, y, h, temp, data = '') => `<g class="fig-term4" ${data} data-x="${f(x)}" data-temp="${temp}"><rect class="fig-term4-ror" x="${f(x - 3.5)}" y="${f(y - 60)}" width="7" height="56" rx="3.5"/>` +
+      `<rect class="fig-term4-vatska" x="${f(x - 1.6)}" y="${f(y - 4 - h)}" width="3.2" height="${f(h)}"/><circle class="fig-term4-kula" cx="${f(x)}" cy="${f(y)}" r="6"/></g>`;
+    // </IV-HJALP>
     if (lage === 'foremal') {
       // B1: tre föremål i samma ljus – svart (absorberar), spegel (reflekterar), glas (släpper igenom); skugga bakom det svarta
       const yG = 144, dx = 0.55, dy = 0.835, pw = B / 3;
@@ -4269,6 +4339,751 @@
       H = 270;
       beskr = 'Linsformelns avstånd i skala: ett ljus till vänster om en konvex lins och en upp och nedvänd bild till höger, med de två strålarna från Standard. Under axeln: a = 15 cm från ljuset till linsen, b = 30 cm från linsen till bilden och f = 10 cm från linsen till F.';
     // </III-LAGEN>
+    // <IV-LAGEN arbetsorder 40>
+    } else if (lage === 'ogat-delar') {
+      // IV A1: ögat i genomskärning med elva namn. Gula fläcken ligger på axeln mitt emot linsen, blinda fläcken där
+      // synnerven går ut (oga4 räknar ut båda).
+      struktur = true;
+      const E = oga4(214, 150, 74);
+      s += E.s;
+      const namn = [
+        ['hornhinna', 112, 118, 'fig-hoger', [E.xC + 1.5, E.c[1] - 22]],
+        ['pupill', 112, 164, 'fig-hoger', [E.xI + 1, E.c[1] + 2]],
+        ['regnbågshinna', 112, 74, 'fig-hoger', [E.xI, E.c[1] - E.R * 0.45]],
+        ['muskeln runt linsen', 8, 26, 'fig-vanster', [E.lx, E.c[1] - E.muskY - 9]],
+        ['linsens trådar', 196, 52, 'fig-vanster', [E.lx + 1, E.c[1] - (E.lry + E.muskY) / 2]],
+        ['lins', 112, 210, 'fig-hoger', [E.lx - E.lrx + 1, E.c[1] + 14]],
+        ['glaskropp', 318, 26, 'fig-vanster', [E.c[0] + 26, E.c[1] - 34]],
+        ['näthinna', 334, 92, 'fig-vanster', [E.c[0] + E.rx * Math.cos(-38 * GR), E.c[1] + E.R * Math.sin(-38 * GR)]],
+        ['gula fläcken', 330, 140, 'fig-vanster', [E.gul[0] - 2, E.gul[1]]],
+        ['blinda fläcken', 190, 262, 'fig-vanster', [E.bl[0] - 3, E.bl[1] + 4]],
+        ['synnerv', 344, 222, 'fig-vanster', [E.bl[0] + 40, E.bl[1] + 16]]];
+      namn.forEach(([t, x, y, k, p]) => { const w = t.length * 8.4, x0 = k === 'fig-hoger' ? x - w : x, x1 = x0 + w, bx = p[0] > x1 ? x1 + 4 : p[0] < x0 ? x0 - 4 : (x0 + x1) / 2, by = p[0] >= x0 && p[0] <= x1 ? (p[1] > y ? y + 6 : y - 20) : y - 7;
+        s += `<g class="fig-oga4-namn" data-namn="${t}" data-x="${f(p[0])}" data-y="${f(p[1])}">` + ledare(bx, by, p[0], p[1]) + `<circle class="fig-oga4-ledpunkt" cx="${f(p[0])}" cy="${f(p[1])}" r="2"/></g>` + LT(x, y, t, k + ' fig-halo'); });
+      H = 274;
+      beskr = 'Ögat i genomskärning sett från sidan, med framsidan åt vänster. Längst fram den buktade hornhinnan, bakom den regnbågshinnan med pupillen, hålet i mitten. Bakom pupillen linsen, som hålls av tunna trådar fästa i muskeln runt linsen. ' +
+        'Resten av ögat är glaskroppen. Längst bak näthinnan, med gula fläcken mitt emot linsen och blinda fläcken där synnerven går ut från ögat.';
+    } else if (lage === 'ogat-bild') {
+      // IV A2: tre strålar från trädets topp och tre från foten bryts i hornhinnan och i linsen och samlas i var sin punkt
+      // på näthinnan (paraxialt: hornhinnan och linsen som två tunna linser). Strålarna korsar varandra inne i ögat, och
+      // bilden blir upp och ned. Synnerven för signaler till hjärnan.
+      const E = oga4(300, 146, 54), yA = E.c[1], xT = 42, yTop = 70, yFot = 214;
+      const fc = 132, dL = E.lx - E.xC;
+      s += trad3(xT, yTop, yFot, '', 'data-trad="verkligt"') + `<line class="fig-bord" x1="8" y1="${yFot}" x2="96" y2="${yFot}"/>` + E.s;
+      const bild = {};
+      [['topp', yTop, [-26, -8, 12]], ['fot', yFot, [-12, 8, 24]]].forEach(([n, y0, hh]) => {
+        // hornhinnans bild (Q) och den slutliga bilden (I) på näthinnan
+        const a1 = E.xC - xT, b1 = 1 / (1 / fc - 1 / a1), hQ = -(y0 - yA) * b1 / a1, Q = [E.xC + b1, yA + hQ];
+        const a2 = -(b1 - dL), b2 = E.xN - E.lx, hI = hQ * b2 / (-a2), yI = yA + hI, I = [E.nat(yI), yI]; bild[n] = I;
+        hh.forEach((h, j) => { const C = [E.xC, yA + h], uQ = (Q[1] - C[1]) / (Q[0] - C[0]), Lp = [E.lx, C[1] + uQ * dL];
+          s += S2([xT, y0], C, `data-fran="${n}" data-roll="in"`, 'fig-ljus-tunn', j === 1) + S2(C, Lp, `data-fran="${n}" data-roll="i-ogat"`, 'fig-ljus-tunn', false) +
+            S2(Lp, I, `data-fran="${n}" data-roll="till-bilden"`, 'fig-ljus-tunn', false); }); });
+      s += trad3(bild.topp[0] - 6, bild.topp[1], bild.fot[1], 'fig-ljus-liten fig-ljus-bild', `data-trad="bild" data-topp="${f(bild.topp[1])}" data-fot="${f(bild.fot[1])}"`);
+      s += `<g class="fig-oga4-bildpunkter" data-topp="${f(bild.topp[0])},${f(bild.topp[1])}" data-fot="${f(bild.fot[0])},${f(bild.fot[1])}"></g>`;
+      // signalerna längs synnerven (små pulser), inte någon bild som vänds
+      const n0 = [E.bl[0] + 44, E.bl[1] + 20];
+      [0, 1, 2].forEach(i => { const p = [n0[0] + 12 + i * 14, n0[1] + 10 + i * 9]; s += `<path class="fig-oga4-signal" data-signal="${i}" d="M${f(p[0] - 5)} ${f(p[1] - 3)} l4 -7 l3 12 l4 -7"/>`; });
+      s += pil4([n0[0] + 52, n0[1] + 36], [n0[0] + 74, n0[1] + 50], 'fig-oga4-signalpil');
+      s += borjaHar(70, 30, 'fig-vanster') + steg(1, 56, 52, ['ljus från toppen', 'och foten'], 1);
+      s += steg(2, 228, 40, ['hornhinnan och', 'linsen bryter'], 1);
+      s += steg(3, 278, 224, ['strålarna korsar', 'varandra'], -1);
+      s += steg(4, 390, 92, ['liten bild,', 'upp och ned'], 0);
+      s += steg(5, 312, 236, ['signaler till', 'hjärnan'], 1);
+      H = 280; nSteg = 5;
+      beskr = 'Hur bilden bildas i ögat, i fem steg. 1: ljus går från toppen och foten av ett träd mot ögat. 2: hornhinnan och linsen bryter strålarna. 3: strålarna från toppen och strålarna från foten korsar varandra inne i ögat. ' +
+        '4: strålarna från toppen samlas i en punkt längst ned på näthinnan och strålarna från foten i en punkt högst upp, så att det blir en liten bild av trädet som är upp och ned. 5: synnerven skickar signaler till hjärnan.';
+    } else if (lage === 'ackommodation') {
+      // IV A3: samma öga för långt och nära. Hornhinnan bryter lika i båda; linsen (tunn eller rundare) gör att strålarna
+      // möts på näthinnan. Långt bort: muskeln avslappnad och trådarna spända; nära: muskeln sammandragen och trådarna slaka.
+      struktur = true;
+      const fc = 120;
+      const panel = (x0, nara) => { const E = oga4(x0 + 140, 122, 46, { linsRx: nara ? 9.5 : 4, muskel: nara ? 'sammandragen' : 'avslappnad', flackar: false, nerv: false }), yA = E.c[1], dL = E.lx - E.xC, Lb = E.xN - E.lx;
+        const xo = x0 + 12, a1 = E.xC - xo, b1 = nara ? 1 / (1 / fc - 1 / a1) : fc, fl = 1 / (1 / Lb - 1 / (b1 - dL));
+        let t = `<g class="fig-ljus-panel" data-panel="${nara ? 'nara' : 'langt'}" data-fl="${f(fl)}">` + E.s;
+        [-14, 0, 14].forEach(h => { const C = [E.xC, yA + h], P = nara ? [xo, yA] : [x0 + 4, yA + h], Q = [E.xC + b1, yA], uQ = (Q[1] - C[1]) / (Q[0] - C[0]), Lp = [E.lx, C[1] + uQ * dL];
+          t += S2(P, C, 'data-roll="in"', 'fig-ljus-tunn', h !== 0 && !nara || h === -14) + S2(C, Lp, 'data-roll="i-ogat"', 'fig-ljus-tunn', false) + S2(Lp, [E.xN, yA], 'data-roll="till-nathinnan"', 'fig-ljus-tunn', false); });
+        if (nara) t += `<circle class="fig-ljus-punkt" data-foremal="" cx="${f(xo)}" cy="${f(yA)}" r="3.5"/>`;
+        t += LT(x0 + 110, 204, nara ? 'nära: linsen rundare' : 'långt bort: linsen tunn', 'fig-mitt fig-energi-ord');
+        t += LT(x0 + 110, 230, nara ? 'muskeln sammandragen,' : 'muskeln avslappnad,', 'fig-mitt') + LT(x0 + 110, 256, nara ? 'trådarna slaka' : 'trådarna spända', 'fig-mitt');
+        return t + '</g>'; };
+      s += panel(0, false) + panel(220, true) + `<line class="fig-ljud-skilje" x1="220" y1="16" x2="220" y2="262"/>`;
+      H = 268;
+      beskr = 'Samma öga sida vid sida. Till vänster tittar ögat på något långt bort: strålarna kommer in parallella, muskeln runt linsen är avslappnad, trådarna är spända och linsen är tunn. Strålarna möts på näthinnan. ' +
+        'Till höger tittar ögat på något nära: strålarna sprider sig mer, muskeln är sammandragen, trådarna är slaka och linsen är rundare och bryter mer. Strålarna möts ändå på näthinnan.';
+    } else if (lage === 'pupillen') {
+      // IV A4: samma öga framifrån, med liten pupill i starkt ljus och stor pupill i svagt ljus
+      struktur = true;
+      const oga = (cx, rp, namn) => `<g class="fig-ljus-panel" data-panel="${namn}"><path class="fig-oga4-vita" d="M${cx - 84} 96 Q${cx} 24 ${cx + 84} 96 Q${cx} 168 ${cx - 84} 96 Z"/>` +
+        `<circle class="fig-oga4-iris" cx="${cx}" cy="96" r="34"/><circle class="fig-oga4-pupill" data-r="${rp}" cx="${cx}" cy="96" r="${rp}"/></g>` + LT(cx, 186, namn, 'fig-mitt fig-energi-ord');
+      s += oga(112, 6, 'starkt ljus') + oga(328, 22, 'svagt ljus');
+      H = 198;
+      beskr = 'Samma öga framifrån två gånger. I starkt ljus är pupillen, det svarta hålet mitt i den färgade regnbågshinnan, liten. I svagt ljus är pupillen stor.';
+    } else if (lage === 'blinda-flacken') {
+      // IV A5: provet för blinda fläcken: krysset till vänster och pricken 393 enheter till höger, det är ca 8 cm i en
+      // Chromebooks fönster (53 px/cm, spalten 476 px för 440 enheter). Instruktionen under.
+      struktur = true;
+      const xK = 24, xP = xK + 393, y = 50;
+      s += `<rect class="fig-oga4-vitt" x="4" y="6" width="432" height="88"/>`;
+      s += `<g class="fig-oga4-kryss" data-x="${xK}" data-y="${y}"><line x1="${xK - 12}" y1="${y - 12}" x2="${xK + 12}" y2="${y + 12}"/><line x1="${xK - 12}" y1="${y + 12}" x2="${xK + 12}" y2="${y - 12}"/></g>`;
+      s += `<circle class="fig-oga4-prick" data-x="${xP}" data-y="${y}" cx="${xP}" cy="${y}" r="12"/>`;
+      s += rader(6, 124, ['Blunda med vänster öga. Börja med ögat ungefär en', 'halv meter från skärmen. Titta på krysset med höger', 'öga och för långsamt skärmen närmare. På ett visst', 'avstånd försvinner pricken.'], 'fig-vanster');
+      H = 212;
+      beskr = 'Ett test för blinda fläcken: ett kryss till vänster och en svart prick långt till höger på vit bakgrund. Under står: Blunda med vänster öga. Börja med ögat ungefär en halv meter från skärmen. Titta på krysset med höger öga och för långsamt skärmen närmare. På ett visst avstånd försvinner pricken.';
+    } else if (lage === 'synfel-fyra') {
+      // IV A6: fyra ögon (2 × 2). Hornhinnan och linsen är desamma i alla; det närsynta ögat är lite för långt (parallella
+      // strålar möts framför näthinnan), det översynta lite för kort (skulle mötas bakom, streckat). En konkav respektive
+      // konvex lins framför (brännvidden uträknad) flyttar mötet till näthinnan.
+      struktur = true;
+      const fc = 100, cell = (x0, y0, typ, glas) => { const lang = typ === 'nar' ? 1.13 : 0.86, R = 34, E = oga4(x0 + 150, y0, R, { lang, flackar: false, nerv: false, enkel: true }), yA = y0;
+        const dL = E.lx - E.xC, xG = x0 + 52;
+        // ögats egen optik: ett normalt öga (lang = 1) ser skarpt på långt håll
+        const N = oga4(0, 0, R), Ln = N.xN - N.lx, dn = N.lx - N.xC, fl = 1 / (1 / Ln - 1 / (fc - dn));
+        // glasögonlinsen: brännvidd så att mötet hamnar på näthinnan (ögats bild av glasets brännpunkt)
+        const fokus = a0 => { // a0: avståndet framför hornhinnan till den punkt strålarna kommer från (Infinity: parallella), < 0: mot
+          const b1 = a0 === Infinity ? fc : 1 / (1 / fc - 1 / a0), a2 = dL - b1; return E.lx + 1 / (1 / fl - 1 / a2); };
+        let fg = null;
+        if (glas) { let lo = typ === 'nar' ? -2000 : 30, hi = typ === 'nar' ? -30 : 2000;
+          for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, x = fokus(E.xC - xG - m); if (x > E.xN) hi = m; else lo = m; } fg = (lo + hi) / 2; }
+        let g = `<g class="fig-ljus-synfel4" data-typ="${typ}" data-glas="${glas ? 1 : 0}" data-nathinna="${f(E.xN)}" data-fg="${fg == null ? '' : f(fg)}">` + E.s;
+        let mot = null;
+        [-12, 12].forEach(h => { let p = [x0 + 6, yA + h], u = 0;
+          if (glas) { const G = [xG, yA + h]; g += S2(p, G, 'data-roll="in"', 'fig-ljus-tunn', false); u = -h / fg; p = G; }
+          const C = [E.xC, p[1] + u * (E.xC - p[0])]; g += S2(p, C, 'data-roll="fram"', 'fig-ljus-tunn', !glas);
+          const r1 = genomLinser4(C[1], u, [[E.xC, fc], [E.lx, fl]], yA), Lp = r1.pts[1], u2 = r1.u, xm = Lp[0] - (Lp[1] - yA) / u2;
+          g += S2(C, Lp, 'data-roll="i-ogat"', 'fig-ljus-tunn', false);
+          if (xm <= E.xN + 0.3) { const Pm = [xm, yA];
+            g += S2(Lp, Pm, 'data-roll="till-motet"', 'fig-ljus-tunn', false);
+            if (xm < E.xN - 0.5) { const xe = E.xN - 1.5; g += S2(Pm, [xe, yA + u2 * (xe - xm)], 'data-roll="efter"', 'fig-ljus-tunn', false); } }
+          else { const xe = E.nat(yA + u2 * (E.xN - Lp[0])) - 0.5, Pe = [xe, Lp[1] + u2 * (xe - Lp[0])]; g += S2(Lp, Pe, 'data-roll="till-nathinnan"', 'fig-ljus-tunn', false) + SB(Pe, [xm, yA], 'data-roll="bakom"'); }
+          mot = xm; });
+        if (glas) g += lins3(xG, yA, 26, fg < 0 ? 'konkav' : 'konvex').replace('data-lins=', 'data-glas="" data-lins=');
+        g += `<circle class="fig-ljus-motpunkt" cx="${f(mot)}" cy="${f(yA)}" r="2.6"/>`;
+        return g.replace('data-fg=', `data-mot="${f(mot)}" data-fg=`) + '</g>'; };
+      s += fet(8, 22, 'närsynt') + cell(0, 70, 'nar', false) + cell(220, 70, 'nar', true);
+      s += LT(110, 128, 'möts framför näthinnan', 'fig-mitt') + LT(330, 128, 'med konkav lins', 'fig-mitt');
+      s += `<line class="fig-ljud-skilje" x1="8" y1="142" x2="432" y2="142"/>`;
+      s += fet(8, 166, 'översynt') + cell(0, 212, 'over', false) + cell(220, 212, 'over', true);
+      s += LT(110, 272, 'skulle mötas bakom', 'fig-mitt') + LT(330, 272, 'med konvex lins', 'fig-mitt');
+      H = 284;
+      beskr = 'Fyra ögon i ett rutnät två gånger två. Överst ett närsynt öga, som är lite för långt: parallella strålar möts framför näthinnan. Bredvid samma öga med en konkav lins framför: strålarna möts på näthinnan. ' +
+        'Nederst ett översynt öga, som är lite för kort: strålarna skulle mötas bakom näthinnan (streckat). Bredvid samma öga med en konvex lins framför: strålarna möts på näthinnan.';
+    } else if (lage === 'hornhinnan-vatten') {
+      // IV A7: hornhinnans brytning beror på skillnaden mot det som är framför: luft (n = 1) eller vatten (1,33) mot ögats
+      // 1,336. Under vatten bryter hornhinnan nästan inget (1 %), och strålarna skulle mötas långt bakom näthinnan.
+      struktur = true;
+      const fcL = 83, kV = 0.01, panel = (x0, typ) => { const E = oga4(x0 + 92, 116, 30, { flackar: false, nerv: false, enkel: true }), yA = E.c[1];
+        const N = oga4(0, 0, 30), fl = 1 / (1 / (N.xN - N.lx) - 1 / (fcL - (N.lx - N.xC))), fc = typ === 'vatten' ? fcL / kV : fcL;
+        let t = `<g class="fig-ljus-panel" data-panel="${typ}" data-nathinna="${f(E.xN)}">`;
+        if (typ !== 'luft') t += `<rect class="fig-ljus-vatten" x="${x0 + 2}" y="44" width="142" height="148"/>`;
+        if (typ === 'glasogon') t += `<rect class="fig-oga4-luftficka" x="${x0 + 34}" y="${yA - 26}" width="${f(E.xC - x0 - 34)}" height="52"/><line class="fig-oga4-glasogon" x1="${x0 + 34}" y1="${yA - 28}" x2="${x0 + 34}" y2="${yA + 28}"/>`;
+        t += E.s;
+        [-11, 11].forEach(h => { const C = [E.xC, yA + h], r1 = genomLinser4(C[1], 0, [[E.xC, fc], [E.lx, fl]], yA), Lp = r1.pts[1], u2 = r1.u, xm = Lp[0] - (Lp[1] - yA) / u2;
+          t += S2([x0 + 6, yA + h], C, 'data-roll="in"', 'fig-ljus-tunn', true) + S2(C, Lp, `data-roll="i-ogat" data-knack="${f(Math.abs(Math.atan(-(h) / fc) / GR) * 100) / 100}"`, 'fig-ljus-tunn', false);
+          if (xm <= E.xN + 0.3) t += S2(Lp, [xm, yA], 'data-roll="till-motet"', 'fig-ljus-tunn', false);
+          else { const xe = E.nat(yA + u2 * (E.xN - Lp[0])) - 0.5, Pe = [xe, Lp[1] + u2 * (xe - Lp[0])], xs = x0 + 144; t += S2(Lp, Pe, 'data-roll="till-nathinnan"', 'fig-ljus-tunn', false) + SB(Pe, [xs, Lp[1] + u2 * (xs - Lp[0])], `data-roll="bakom" data-mot="${f(xm)}"`); } });
+        const nm = { luft: ['i luft:', 'skarpt'], vatten: ['under vatten:', 'suddigt'], glasogon: ['med simglasögon:', 'skarpt'] }[typ];
+        return t + LT(x0 + 73, 222, nm[0], 'fig-mitt fig-energi-ord') + LT(x0 + 73, 248, nm[1], 'fig-mitt') + '</g>'; };
+      s += panel(0, 'luft') + panel(147, 'vatten') + panel(294, 'glasogon');
+      H = 262;
+      beskr = 'Samma öga tre gånger. Till vänster i luft: parallella strålar bryts kraftigt i hornhinnan och möts på näthinnan, skarpt. I mitten under vatten: strålarna bryts knappt i hornhinnan och skulle mötas långt bakom näthinnan (streckat), suddigt. ' +
+        'Till höger med simglasögon: det finns luft framför ögat, och strålarna möts på näthinnan igen, skarpt.';
+    } else if (lage === 'tappar') {
+      // IV A8: de tre tapparnas känslighet mot våglängden (400–700 nm): kurvor med topp vid 420, 530 och 560 nm, i
+      // spektralfärger (färgregeln), och färgerna under axeln
+      struktur = true;
+      const x0 = 46, x1 = 420, yB = 204, yT = 48, X = nm => x0 + (nm - 400) / 300 * (x1 - x0), Y = v => yB - v * (yB - yT);
+      const kurvor = [['blatt', 420, 28, 'blåkänsliga'], ['gront', 530, 48, 'grönkänsliga'], ['rott', 560, 52, 'rödkänsliga']];
+      s += `<line class="fig-ljud-axel-linje" x1="${x0}" y1="${yB}" x2="${x1 + 6}" y2="${yB}"/><line class="fig-ljud-axel-linje" x1="${x0}" y1="${yB}" x2="${x0}" y2="${yT - 12}"/>`;
+      s += spekBand4(x0, yB + 6, x1 - x0, 12, 400, 700, 'data-roll="fargerna"');
+      [400, 500, 600, 700].forEach(nm => { s += `<line class="fig-ljud-tick" data-nm="${nm}" x1="${f(X(nm))}" y1="${yB}" x2="${f(X(nm))}" y2="${yB + 4}"/>` + LT(X(nm), yB + 42, String(nm), 'fig-mitt'); });
+      s += LT(x1, yB + 68, 'våglängd (nm)', 'fig-hoger fig-ljud-axeltext') + LT(x0 - 6, yT - 22, 'känslighet', 'fig-vanster fig-ljud-axeltext');
+      kurvor.forEach(([farg, top, sg, namn]) => { const p = []; for (let nm = 400; nm <= 700; nm += 2) p.push(f(X(nm)) + ',' + f(Y(Math.exp(-((nm - top) ** 2) / (2 * sg * sg)))));
+        s += `<polyline class="fig-tapp4 fig-spek-${farg}" data-farg="${farg}" data-topp="${top}" points="${p.join(' ')}"/>`; });
+      s += LT(X(436), Y(0.8), 'blåkänsliga', 'fig-vanster fig-halo fig-spek-text-blatt') + LT(X(470) + 6, Y(0.55), 'grönkänsliga', 'fig-hoger fig-halo fig-spek-text-gront') + LT(X(610), Y(0.72), 'rödkänsliga', 'fig-vanster fig-halo fig-spek-text-rott');
+      s += LT(X(560) + 6, Y(1.02) - 6, 'tappar', 'fig-mitt fig-halo');
+      H = yB + 78;
+      beskr = 'Ett diagram över hur känsliga de tre sorternas tappar är för ljus med olika våglängd, från 400 till 700 nm, med färgerna från violett till rött under axeln. ' +
+        'Den blåkänsliga kurvan har sin topp vid ungefär 420 nm, den grönkänsliga vid 530 nm och den rödkänsliga vid 560 nm. De grönkänsliga och rödkänsliga kurvorna överlappar mycket.';
+    } else if (lage === 'stereo') {
+      // IV A9: sett uppifrån. En penna står mitt framför två ögon; linjen från pennan genom varje ögas lins träffar näthinnan
+      // på olika ställen i de två ögonen (bilderna skiljer sig åt). Hjärnan jämför bilderna.
+      const P = [220, 66], ogon = [[160, 'vanster'], [280, 'hoger']], yO = 196, r = 26;
+      const ogonS = ogon.map(([x, n]) => `<g class="fig-oga4-uppifran-bak" data-oga="${n}"><circle class="fig-ljus-ogat" cx="${x}" cy="${yO}" r="${r}"/>` +
+        `<path class="fig-ljus-nathinna" d="M${f(x - r * Math.sin(55 * GR))} ${f(yO + r * Math.cos(55 * GR))} A${r} ${r} 0 0 0 ${f(x + r * Math.sin(55 * GR))} ${f(yO + r * Math.cos(55 * GR))}"/>` +
+        `<ellipse class="fig-ljus-ogonlins" cx="${x}" cy="${yO - r + 7}" rx="11" ry="4"/></g>`).join('');
+      s += ogonS + `<g class="fig-oga4-penna" data-x="${P[0]}" data-y="${P[1]}"><polygon points="${[0, 60, 120, 180, 240, 300].map(a => f(P[0] + 9 * Math.cos(a * GR)) + ',' + f(P[1] + 9 * Math.sin(a * GR))).join(' ')}"/><circle cx="${P[0]}" cy="${P[1]}" r="3"/></g>`;
+      ogon.forEach(([x, n]) => { const L = [x, yO - r + 7], d = enh(L[0] - P[0], L[1] - P[1]), t = (() => { let lo = 0, hi = 80; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2, q = [L[0] + d[0] * m, L[1] + d[1] * m]; if (Math.hypot(q[0] - x, q[1] - yO) < r - 1.5) lo = m; else hi = m; } return lo; })();
+        const N = [L[0] + d[0] * t, L[1] + d[1] * t];
+        s += `<g class="fig-oga4-uppifran" data-oga="${n}" data-x="${x}" data-y="${yO}" data-bild="${f(N[0] - x)}"></g>`;
+        s += S2(P, L, `data-roll="till-ogat" data-oga="${n}"`) + S2(L, N, `data-roll="i-ogat" data-oga="${n}"`, '', false) + `<circle class="fig-oga4-bildpunkt" data-oga="${n}" cx="${f(N[0])}" cy="${f(N[1])}" r="3.2"/>`;
+        s += `<path class="fig-ljus-synnerv" d="M${x} ${yO + r} Q${x} ${yO + r + 18} ${f(220 + (x - 220) * 0.3)} ${yO + r + 29}"/>`; });
+      s += `<ellipse class="fig-ljus-hjarna" cx="220" cy="${yO + r + 40}" rx="34" ry="13"/>`;
+      s += borjaHar(240, 26, 'fig-vanster') + steg(1, 226, 48, ['en penna'], 1);
+      s += steg(2, 88, 82, ['vänster öga ser', 'pennan från vänster'], 0);
+      s += steg(3, 352, 82, ['höger öga ser', 'pennan från höger'], 0);
+      s += steg(4, 96, 236, ['bilderna', 'skiljer sig'], -1) + steg(5, 350, 236, ['hjärnan', 'jämför'], 1);
+      H = yO + r + 58; nSteg = 5;
+      beskr = 'Stereoseende sett uppifrån, i fem steg. 1: en penna står framför två ögon. 2: vänster öga ser pennan något från vänster. 3: höger öga ser pennan något från höger. 4: bilderna på de två näthinnorna hamnar på olika ställen och skiljer sig åt. ' +
+        '5: hjärnan jämför bilderna och upplever avståndet till pennan.';
+    } else if (lage === 'lupp-vinkel') {
+      // IV B1: samma frimärke (2,5 cm) utan lupp på 25 cm och med en lupp (f = 5 cm) som står 2 cm framför ögat, med
+      // frimärket i luppens brännpunkt. Skala 7 enheter/cm. Vinkeln vid ögat: 2·atan(1,25/25) ≈ 5,7° och 2·atan(1,25/5) ≈ 28°.
+      // Brytningen förenklat i linsens mittlinje.
+      struktur = true;
+      const k = 7, hS = 2.5 * k, yc = 104;
+      const frim = (x, data) => `<rect class="fig-lupp4-frimarke" ${data} data-x="${f(x)}" data-y1="${f(yc - hS / 2)}" data-y2="${f(yc + hS / 2)}" x="${f(x - 3)}" y="${f(yc - hS / 2)}" width="6" height="${f(hS)}"/>`;
+      const panel = (x0, lupp) => { const E = oga4(x0 + 186, yc, 24, { flackar: false, nerv: false, enkel: true }), P = [E.xI, yc];
+        const inne = (Q, kant) => { const d = enh(P[0] - Q[0], P[1] - Q[1]), t = (E.nat(P[1]) - P[0]) / d[0] * 0.97, N = [P[0] + d[0] * t, P[1] + d[1] * t];
+          return { s: S2(P, N, `data-roll="i-ogat" data-kant="${kant}"`, 'fig-ljus-tunn', false), N }; };
+        let t = `<g class="fig-ljus-panel" data-panel="${lupp ? 'med' : 'utan'}" data-pupill="${f(P[0])},${f(P[1])}">` + E.s;
+        if (!lupp) { const xs = P[0] - 25 * k; t += frim(xs, 'data-frimarke=""');
+          const N = [];
+          [-1, 1].forEach(sg => { const Q = [xs, yc + sg * hS / 2], ii = inne(Q, sg < 0 ? 'ovre' : 'nedre'); N.push(ii.N);
+            t += S2(Q, P, `data-roll="till-ogat" data-kant="${sg < 0 ? 'ovre' : 'nedre'}"`, 'fig-ljus-tunn') + ii.s; });
+          t += `<line class="fig-kikare4-bild" data-nathinnebild="${f(Math.abs(N[1][1] - N[0][1]))}" x1="${f(N[0][0] - 2)}" y1="${f(N[0][1])}" x2="${f(N[1][0] - 2)}" y2="${f(N[1][1])}"/>`;
+          t += vinkelBage(P[0], P[1], 46, Math.atan2(-hS / 2, xs - P[0]), Math.atan2(hS / 2, xs - P[0]), 'data-vinkel="utan"').replace('class="fig-vinkel"', 'class="fig-lupp4-vinkel"');
+          t += `<g data-matt="25" data-langd="${f(25 * k)}"><line class="fig-ledare" x1="${f(xs)}" y1="${yc + 40}" x2="${f(P[0])}" y2="${yc + 40}"/><line class="fig-ledare" x1="${f(xs)}" y1="${yc + 34}" x2="${f(xs)}" y2="${yc + 46}"/><line class="fig-ledare" x1="${f(P[0])}" y1="${yc + 34}" x2="${f(P[0])}" y2="${yc + 46}"/></g>` + LT((xs + P[0]) / 2, yc + 34, '25 cm', 'fig-mitt fig-halo'); }
+        else { const fl = 5 * k, xL = P[0] - 2 * k, xs = xL - fl; t += frim(xs, 'data-frimarke=""') + lins3(xL, yc, 30, 'konvex');
+          const N = [], L = [];
+          [-1, 1].forEach(sg => { const y0 = yc + sg * hS / 2, u = (yc - y0) / fl, yL = yc - u * (P[0] - xL), ii = inne([xL, yL], sg < 0 ? 'ovre' : 'nedre'); N.push(ii.N); L.push([xL, yL]);
+            t += S2([xs, y0], [xL, yL], `data-roll="till-luppen" data-kant="${sg < 0 ? 'ovre' : 'nedre'}"`, 'fig-ljus-tunn', false) + S2([xL, yL], P, `data-roll="till-ogat" data-kant="${sg < 0 ? 'ovre' : 'nedre'}"`, 'fig-ljus-tunn', false) + ii.s; });
+          t += `<line class="fig-kikare4-bild" data-nathinnebild="${f(Math.abs(N[1][1] - N[0][1]))}" x1="${f(N[0][0] - 2)}" y1="${f(N[0][1])}" x2="${f(N[1][0] - 2)}" y2="${f(N[1][1])}"/>`;
+          t += vinkelBage(P[0], P[1], 12, Math.atan2(L[0][1] - yc, L[0][0] - P[0]), Math.atan2(L[1][1] - yc, L[1][0] - P[0]), 'data-vinkel="med"').replace('class="fig-vinkel"', 'class="fig-lupp4-vinkel"'); }
+        return t + '</g>'; };
+      s += panel(0, false) + panel(220, true) + `<line class="fig-ljud-skilje" x1="220" y1="20" x2="220" y2="214"/>`;
+      s += LT(110, 196, 'utan lupp, på 25 cm', 'fig-mitt fig-energi-ord') + LT(330, 196, 'med lupp: större vinkel,', 'fig-mitt fig-energi-ord') + LT(330, 222, 'fler detaljer', 'fig-mitt fig-energi-ord');
+      H = 234;
+      beskr = 'Samma frimärke sett utan och med lupp. Till vänster ligger frimärket 25 cm från ögat, och strålarna från frimärkets kanter bildar en liten vinkel vid ögat. ' +
+        'Till höger ligger frimärket några centimeter från ögat bakom en lupp. Luppen bryter strålarna, och de bildar en mycket större vinkel vid ögat, så att man ser fler detaljer. Brytningen är ritad förenklat i linsens mitt.';
+    } else if (lage === 'mikroskop') {
+      // IV B2: lodrätt, ljuset nedifrån. Objektivet (f = 18) gör en förstorad verklig bild, upp och ned (a = 22,5, b = 90,
+      // fyra gånger); den ligger 28 innanför okularets brännvidd 36, så okularet (en lupp) ger en skenbild 126 under sig,
+      // 4,5 gånger större (streckade förlängningar). Brytningen förenklat i linsens mittlinje.
+      const xA = 220, yOk = 62, fOk = 36, yB = yOk + 28, fOb = 18, yOb = yB + 90, yP = yOb + 22.5, hP = 8;
+      const bOb = 1 / (1 / fOb - 1 / (yP - yOb)), hB = -hP * bOb / (yP - yOb), aOk = yB - yOk, bOk = 1 / (1 / fOk - 1 / aOk), hS = hB * (-bOk) / aOk, yS = yOk - bOk;
+      // pilarna ligger på tvären (vågräta) mot den lodräta axeln
+      const tvar = (y, h, k, data) => `<g class="fig-ljus-pil ${k}" ${data} data-y="${f(y)}" data-fot="${xA}" data-spets="${f(xA + h)}"><line x1="${xA}" y1="${f(y)}" x2="${f(xA + h - Math.sign(h) * 8)}" y2="${f(y)}"/>` +
+        `<polygon points="${f(xA + h)},${f(y)} ${f(xA + h - Math.sign(h) * 11)},${f(y - 6)} ${f(xA + h - Math.sign(h) * 11)},${f(y + 6)}"/></g>`;
+      const linsL = (y, b) => `<path class="fig-ljus-lins" data-lins="konvex" data-y="${y}" d="M${xA - b} ${y} Q${xA} ${y - 14} ${xA + b} ${y} Q${xA} ${y + 14} ${xA - b} ${y} Z"/>`;
+      s += `<path class="fig-mikro4-ror" d="M${xA - 46} ${yOk + 6} L${xA - 46} ${yOb - 8} M${xA + 46} ${yOk + 6} L${xA + 46} ${yOb - 8}"/>`;
+      s += `<line class="fig-ljus-axel" x1="${xA}" y1="10" x2="${xA}" y2="${yP + 40}"/>` + linsL(yOb, 34) + linsL(yOk, 40);
+      s += `<rect class="fig-mikro4-preparat" x="${xA - 36}" y="${yP + 2}" width="72" height="5"/>` + `<g class="fig-ljus-lampa"><circle cx="${xA}" cy="${yP + 34}" r="10"/></g>`;
+      s += `<g class="fig-mikro4-data" data-ob="${yOb}" data-fob="${fOb}" data-ok="${yOk}" data-fok="${fOk}" data-yp="${yP}" data-hp="${hP}" data-yb="${f(yB)}" data-hb="${f(hB)}" data-ys="${f(yS)}" data-hs="${f(hS)}"></g>`;
+      s += tvar(yP, hP, '', 'data-foremal=""') + tvar(yB, hB, 'fig-ljus-bildpil', 'data-bild="verklig"') + tvar(yS, hS, 'fig-ljus-skenpil', 'data-bild="skenbar"');
+      // objektivet: strålen parallell med axeln (genom F ovanför) och strålen genom mitten, till bildens spets
+      const T = [xA + hP, yP], Bt = [xA + hB, yB], St = [xA + hS, yS];
+      s += S2(T, [T[0], yOb], 'data-roll="ob-parallell"', 'fig-ljus-tunn', false) + S2([T[0], yOb], Bt, 'data-roll="ob-genom-f"', 'fig-ljus-tunn') + S2(T, Bt, 'data-roll="ob-mitten"', 'fig-ljus-tunn', false);
+      // okularet: från bildens spets parallellt (bryts mot F ovanför) och genom mitten; förlängningarna bakåt till skenbilden
+      const Lp = [Bt[0], yOk], dP = enh(xA - Lp[0], yOk - fOk - yOk), dM = enh(xA - Bt[0], yOk - Bt[1]);
+      s += S2(Bt, Lp, 'data-roll="ok-parallell"', 'fig-ljus-tunn', false) + S2(Lp, [Lp[0] + 46 * dP[0], Lp[1] + 46 * dP[1]], 'data-roll="ok-genom-f"', 'fig-ljus-tunn') +
+        S2(Bt, [xA + 40 * dM[0], yOk + 40 * dM[1]], 'data-roll="ok-mitten"', 'fig-ljus-tunn');
+      s += SB(Lp, St, 'data-roll="forlangning"') + SB([xA, yOk], St, 'data-roll="forlangning"');
+      s += ogaFig(xA + 26, 14, -1);
+      s += LT(xA + 42, yOb + 10, 'objektiv', 'fig-vanster fig-halo') + LT(xA - 56, yOk + 7, 'okular', 'fig-hoger fig-halo') + ledare(Bt[0] - 2, Bt[1] + 4, xA - 96, yB + 22) + LT(xA - 98, yB + 40, 'första bilden', 'fig-hoger fig-halo');
+      s += borjaHar(282, yP + 14, 'fig-mitt') + steg(1, 282, yP + 38, ['lampan lyser', 'genom preparatet'], 1);
+      s += steg(2, 282, yOb - 80, ['objektivet:', 'stor bild,', 'upp och ned'], 1);
+      s += steg(3, 282, yOk - 24, ['okularet', 'förstorar den'], 1);
+      s += steg(4, 40, yS + 32, ['mycket stor', 'skenbild'], 1);
+      H = yP + 84; nSteg = 4;
+      beskr = 'Mikroskopet i fyra steg, ljuset går nedifrån och upp. 1: en lampa lyser underifrån genom ett tunt preparat. 2: objektivet, som har kort brännvidd, gör en stor bild uppe i röret som är upp och ned. ' +
+        '3: den bilden ligger strax innanför okularets brännpunkt, och okularet fungerar som en lupp och förstorar den. 4: ögat ser en mycket stor skenbild, där de streckade förlängningarna möts. Brytningen är ritad förenklat i linsens mitt.';
+    } else if (lage === 'kikare') {
+      // IV B3: två knippen med parallella strålar (från trädets topp och fot, ±5°). Objektivet (f = 150) samlar varje knippe i en
+      // punkt i brännplanet – en liten bild, upp och ned. Okularet (f = 40) står så att bilden ligger 38 framför det, strax
+      // innanför dess brännpunkt; knippena går ut nästan parallella och med större vinkel. Brytningen förenklat i mitten.
+      const yA = 140, xOb = 120, fOb = 150, xF = xOb + fOb, fOk = 40, xOk = xF + 38, u0 = Math.tan(5 * GR);
+      s += `<line class="fig-ljus-axel" x1="8" y1="${yA}" x2="${B - 8}" y2="${yA}"/>` + lins3(xOb, yA, 46, 'konvex') + lins3(xOk, yA, 30, 'konvex');
+      s += trad3(26, 40, 74, '', 'data-trad=""') + LT(48, 66, 'långt bort', 'fig-vanster fig-ljus-skuggtext');
+      const pkt = {};
+      [['topp', u0], ['fot', -u0]].forEach(([n, u]) => { const P = [xF, yA + fOb * u]; pkt[n] = P;
+        [-30, 0, 30].forEach((h, j) => { const L = [xOb, yA + h], A = [8 + 70, L[1] - u * (xOb - 78)], dir = enh(P[0] - L[0], P[1] - L[1]);
+          const O = [xOk, L[1] + (P[1] - L[1]) * (xOk - L[0]) / (P[0] - L[0])], uIn = (P[1] - L[1]) / (P[0] - L[0]), uUt = uIn - (O[1] - yA) / fOk, E = [B - 10, O[1] + uUt * (B - 10 - xOk)];
+          s += S2(A, L, `data-knippe="${n}" data-roll="in"`, `fig-ljus-tunn ${n === 'fot' ? 'fig-ljus-knippe2' : ''}`, j === 1) + S2(L, O, `data-knippe="${n}" data-roll="mellan"`, `fig-ljus-tunn ${n === 'fot' ? 'fig-ljus-knippe2' : ''}`, false) +
+            S2(O, E, `data-knippe="${n}" data-roll="ut"`, `fig-ljus-tunn ${n === 'fot' ? 'fig-ljus-knippe2' : ''}`, j === 1); }); });
+      s += `<g data-bild="" data-topp="${f(pkt.topp[1])}" data-fot="${f(pkt.fot[1])}" data-x="${xF}" data-fob="${fOb}" data-fok="${fOk}" data-xob="${xOb}" data-xok="${xOk}"><line class="fig-kikare4-bild" x1="${xF}" y1="${f(pkt.fot[1])}" x2="${xF}" y2="${f(pkt.topp[1])}"/></g>`;
+      s += fPunkt(xF, yA + 32, 'F', `data-f="objektivet" data-x="${xF}"`).replace(`cy="${yA + 32}"`, `cy="${yA}"`);
+      s += ogaFig(B - 14, yA, -1);
+      s += LT(xOb, yA + 72, 'objektiv', 'fig-mitt fig-halo') + LT(xOk + 4, yA + 56, 'okular', 'fig-mitt fig-halo');
+      s += borjaHar(178, 28, 'fig-mitt') + steg(1, 160, 52, ['två knippen'], 1);
+      s += ledare(xF - 2, pkt.topp[1] + 4, xF - 8, yA + 78) + steg(2, xF - 8, yA + 92, ['objektivet: liten bild,', 'upp och ned, nära F'], -1);
+      s += steg(3, 330, 40, ['okularet', 'nära bilden'], 1);
+      s += steg(4, 420, yA + 92, ['ögat ser', 'förstorat'], -1);
+      H = yA + 150; nSteg = 4;
+      beskr = 'En kikare med två konvexa linser i fyra steg. 1: ljus från ett avlägset träd kommer in som två knippen med parallella strålar, ett från toppen och ett från foten, från lite olika riktningar. ' +
+        '2: objektivet, som har lång brännvidd, samlar varje knippe i var sin punkt nära brännpunkten F. Där blir det en liten bild som är upp och ned. 3: okularet, som har kort brännvidd, står så att bilden ligger strax innanför dess brännpunkt. ' +
+        '4: knippena går ut ur okularet med större vinkel mellan sig, och ögat ser bilden förstorad. Brytningen är ritad förenklat i linsens mitt.';
+    } else if (lage === 'prismakikare') {
+      // IV B4: ena halvan av en fältkikare i genomskärning: objektivet, två rätvinkliga prismor och okularet. Ljuset går in
+      // vinkelrätt mot hypotenusan och totalreflekteras fyra gånger, med infallsvinkeln 45° (gränsvinkeln i glas ca 42°).
+      // Förenklat: de två prismorna ligger i samma plan (i en riktig kikare är den andra vriden ett kvarts varv).
+      struktur = true;
+      const p1 = { x: 300, y0: 36, y1: 164 }, p2 = { x: 150, y0: 116, y1: 244 };
+      const prisma = (p, hoger) => { const h = (p.y1 - p.y0) / 2, vx = p.x + (hoger ? h : -h); return `<polygon class="fig-ljus-prisma" data-prisma="" points="${p.x},${p.y0} ${f(vx)},${f(p.y0 + h)} ${p.x},${p.y1}"/>`; };
+      s += prisma(p1, true) + prisma(p2, false);
+      // vägen: in vid y = 60, ned, tillbaka åt vänster vid y = 140, ned, ut åt höger vid y = 220
+      const yIn = 60, pts = [[8, yIn], [p1.x + (yIn - p1.y0), yIn]];
+      pts.push([pts[1][0], p1.y0 + (p1.y1 - p1.y0) / 2 + ((p1.y0 + (p1.y1 - p1.y0) / 2) - yIn)]);
+      const yM = pts[2][1];
+      pts.push([p2.x - (yM - p2.y0), yM]);
+      pts.push([pts[3][0], p2.y0 + (p2.y1 - p2.y0) / 2 + ((p2.y0 + (p2.y1 - p2.y0) / 2) - yM)]);
+      const yUt = pts[4][1]; pts.push([B - 14, yUt]);
+      const roll = ['in', 'ned1', 'tillbaka', 'ned2', 'ut'];
+      pts.slice(0, -1).forEach((p, i) => { s += S2(p, pts[i + 1], `data-roll="${roll[i]}" data-i="${i}"`, '', i !== 1 && i !== 3); });
+      [1, 2, 3, 4].forEach(i => { s += `<circle class="fig-prisma4-reflex" data-reflex="${i}" data-infall="45" cx="${f(pts[i][0])}" cy="${f(pts[i][1])}" r="2.6"/>`; });
+      s += lins3(40, yIn, 30, 'konvex') + lins3(392, yUt, 22, 'konvex');
+      s += LT(40, yIn + 54, 'objektiv', 'fig-mitt fig-halo') + LT(392, yUt - 30, 'okular', 'fig-mitt fig-halo') + ledare(318, 150, 248, 182) + ledare(166, 184, 222, 182) + LT(235, 205, 'prismor', 'fig-mitt fig-halo');
+      H = 262;
+      beskr = 'Ena halvan av en prismakikare i genomskärning: längst till vänster objektivet, i mitten två prismor och längst till höger okularet. Ljusets väg är en linje som går in genom objektivet, ' +
+        'totalreflekteras två gånger i det första prismat och vänder tillbaka, totalreflekteras två gånger i det andra prismat och vänder igen, och går ut genom okularet. Prismorna är ritade i samma plan, förenklat.';
+    } else if (lage === 'spegelteleskop') {
+      // IV B5: Newtons spegelteleskop, lodrätt: parallellt ljus in uppifrån, en paraboloidisk huvudspegel längst ned (brännvidd
+      // 180, reflektionen räknad mot ytans normal) mot brännpunkten F, en plan spegel i 45° före F som för ljuset ut åt sidan,
+      // till F' utanför röret och okularet på rörets sida.
+      const xA = 214, yS = 262, Fp = 180, F = [xA, yS - Fp], tv = [xA - 62, xA + 62], yT = 22;
+      const Y = x => yS - (x - xA) * (x - xA) / (4 * Fp), M = [xA, 156], dM = enh(1, -1);
+      const sp = []; for (let x = tv[0] + 4; x <= tv[1] - 4; x += 2) sp.push(f(x) + ',' + f(Y(x)));
+      s += `<path class="fig-tele4-ror" d="M${tv[0]} ${yT} L${tv[0]} ${yS + 8} L${tv[1]} ${yS + 8} L${tv[1]} ${M[1] + 18} M${tv[1]} ${M[1] - 18} L${tv[1]} ${yT}"/>`;
+      s += `<polyline class="fig-ljus-spegel" data-huvudspegel="" data-f="${f(F[0])},${f(F[1])}" points="${sp.join(' ')}"/>`;
+      const m0 = [M[0] - 38 * dM[0], M[1] - 38 * dM[1]], m1 = [M[0] + 38 * dM[0], M[1] + 38 * dM[1]];
+      s += `<line class="fig-ljus-spegel" data-planspegel="" x1="${f(m0[0])}" y1="${f(m0[1])}" x2="${f(m1[0])}" y2="${f(m1[1])}"/>`;
+      const Fb = (() => { const v = [F[0] - M[0], F[1] - M[1]], k = 2 * skal(v, dM); return [M[0] + k * dM[0] - v[0], M[1] + k * dM[1] - v[1]]; })(), fOk = 30, xOk = Fb[0] + fOk;
+      s += `<g data-fprim="${f(Fb[0])},${f(Fb[1])}" data-vagg="${tv[1]}" data-okular="${f(xOk)}"></g>`;
+      [-50, -36, 36, 50].forEach((dx, i) => { const x = xA + dx, Ps = [x, Y(x)], n = enh(-(x - xA) / (2 * Fp), -1), d1 = spegla([0, 1], n);
+        // efter okularet (F' i dess brännpunkt, på dess axel) går strålarna vågrätt
+        const Q = skarning(Ps, d1, M, dM), d2 = spegla(d1, [dM[1], -dM[0]]), O = [xOk, Q[1] + d2[1] / d2[0] * (xOk - Q[0])];
+        s += S2([x, 8], Ps, `data-roll="in" data-i="${i}"`, 'fig-ljus-tunn', i === 0 || i === 3) + S2(Ps, Q, `data-roll="mot-f" data-i="${i}"`, 'fig-ljus-tunn', i === 0) +
+          S2(Q, O, `data-roll="at-sidan" data-i="${i}"`, 'fig-ljus-tunn', false) + S2(O, [O[0] + 40, O[1]], `data-roll="till-ogat" data-i="${i}"`, 'fig-ljus-tunn', i === 0); });
+      s += lins3(xOk, Fb[1], 18, 'konvex') + ogaFig(xOk + 56, Fb[1], -1);
+      s += `<circle class="fig-ljus-brannpunkt" data-namn="F" cx="${f(Fb[0])}" cy="${f(Fb[1])}" r="2.8"/>`;
+      s += borjaHar(80, 26, 'fig-mitt') + steg(1, 66, 50, ['parallellt ljus', 'från en stjärna'], 0);
+      s += steg(2, 72, 206, ['konkav spegel', 'längst ned'], 0);
+      s += steg(3, 72, 132, ['plan spegel i 45°'], 0);
+      s += steg(4, xOk + 22, Fb[1] + 40, ['okularet', 'på sidan'], 0);
+      H = yS + 20; nSteg = 4;
+      beskr = 'Newtons spegelteleskop i fyra steg. 1: parallellt ljus från en stjärna kommer in i röret uppifrån. 2: den konkava spegeln längst ned reflekterar ljuset mot sin brännpunkt. ' +
+        '3: innan ljuset når brännpunkten träffar det en liten plan spegel som lutar 45°. 4: den för ljuset ut genom en öppning i rörets sida, till okularet och vidare till ögat.';
+    } else if (lage === 'kamera') {
+      // IV B6: kameran i genomskärning. Ett träd 300 framför objektivet (f = 60) ger en bild 75 bakom det (1/300 + 1/75 = 1/60),
+      // på sensorn, upp och ned. Två strålar från toppen och två från foten: genom mitten och genom bländarens kant.
+      struktur = true;
+      const yA = 130, xL = 312, fL = 60, a = 300, b = 1 / (1 / fL - 1 / a), xS = xL + b, xT = xL - a, hT = 92, hB = -hT * b / a;
+      s += `<rect class="fig-kamera4-hus" x="${xL - 20}" y="${yA - 62}" width="${f(b + 34)}" height="124" rx="8"/>`;
+      s += `<rect class="fig-kamera4-sensor" data-x="${f(xS)}" x="${f(xS)}" y="${yA - 44}" width="6" height="88"/>`;
+      s += `<line class="fig-kamera4-slutare" x1="${f(xS - 10)}" y1="${yA - 50}" x2="${f(xS - 10)}" y2="${yA - 34}"/><line class="fig-kamera4-slutare" x1="${f(xS - 10)}" y1="${yA + 34}" x2="${f(xS - 10)}" y2="${yA + 50}"/>`;
+      s += trad3(xT, yA - hT, yA + 20, '', `data-trad="verkligt"`).replace('data-trad', `data-x="${xT}" data-trad`);
+      s += `<line class="fig-bord" x1="8" y1="${yA + 20}" x2="76" y2="${yA + 20}"/>`;
+      const Tt = [xT, yA - hT], Tf = [xT, yA + 20], It = [xS, yA - hB], If = [xS, yA - 20 * b / a];
+      [[Tt, It, 'topp'], [Tf, If, 'fot']].forEach(([P, I, n]) => { const yk = n === 'topp' ? yA - 22 : yA + 22;
+        s += S2(P, [xL, yA], `data-fran="${n}" data-roll="mitten"`, 'fig-ljus-tunn') + S2([xL, yA], I, `data-fran="${n}" data-roll="mitten-ut"`, 'fig-ljus-tunn', false);
+        s += S2(P, [xL, yk], `data-fran="${n}" data-roll="kant"`, 'fig-ljus-tunn', false) + S2([xL, yk], I, `data-fran="${n}" data-roll="kant-ut"`, 'fig-ljus-tunn', false); });
+      s += lins3(xL, yA, 40, 'konvex') + `<line class="fig-kamera4-blandare" x1="${xL + 10}" y1="${yA - 46}" x2="${xL + 10}" y2="${yA - 26}"/><line class="fig-kamera4-blandare" x1="${xL + 10}" y1="${yA + 26}" x2="${xL + 10}" y2="${yA + 46}"/>`;
+      s += trad3(xS - 8, It[1], If[1], 'fig-ljus-liten fig-ljus-bild', `data-trad="bild" data-topp="${f(It[1])}" data-fot="${f(If[1])}"`);
+      s += `<g data-kamera="" data-a="${a}" data-b="${f(b)}" data-f="${fL}" data-lins="${xL}" data-sensor="${f(xS)}" data-axel="${yA}"></g>`;
+      s += ledare(xL, yA - 42, xL - 40, 30) + LT(xL - 40, 24, 'objektiv', 'fig-mitt fig-halo') + ledare(xL + 10, yA - 46, xL + 40, 30) + LT(xL + 64, 24, 'bländare', 'fig-mitt fig-halo');
+      s += ledare(xS - 10, yA + 50, xS - 30, yA + 86) + LT(xS - 36, yA + 104, 'slutare', 'fig-mitt fig-halo') + ledare(xS + 3, yA + 44, xS + 20, yA + 86) + LT(xS + 26, yA + 134, 'bildsensor', 'fig-hoger fig-halo');
+      H = yA + 146;
+      beskr = 'En kamera i genomskärning. Längst fram objektivet, en lins, och strax bakom den bländaren, en öppning som kan göras större eller mindre. Längst bak bildsensorn, med slutaren framför. ' +
+        'Strålar från toppen och foten av ett träd framför kameran går genom objektivet och korsar varandra, och på sensorn bildas en bild av trädet som är upp och ned.';
+    } else if (lage === 'oppningar') {
+      // IV B8: öppningens diameter (objektivlins eller spegel) som liggande staplar i samma skala (36 enheter per meter),
+      // i neutral färg som II D1, och en människa (1,7 m) som jämförelse
+      struktur = true;
+      const V = [['Galileis kikare', 0.04, 'ca 0,04 m'], ['Newtons teleskop', 0.03, 'ca 0,03 m'], ['Hubble', 2.4, '2,4 m'], ['James Webb', 6.5, '6,5 m']], xa = 156, k = 36, p = 34, y0 = 30, bh = 18;
+      V.forEach(([n, v, t], i) => { const yc = y0 + i * p;
+        s += `<rect class="fig-ljud-db" data-varde="${v}" data-namn="${n}" x="${xa}" y="${yc - bh / 2}" width="${f(Math.max(v * k, 0.6))}" height="${bh}"/>` + LT(xa - 8, yc + 6, n, 'fig-hoger') + LT(xa + v * k + 8, yc + 6, t, 'fig-vanster'); });
+      const yM = y0 + V.length * p + 8;
+      s += `<line class="fig-ljud-skilje" x1="16" y1="${yM - 20}" x2="${B - 16}" y2="${yM - 20}"/>`;
+      s += `<rect class="fig-oppn4-manniska" data-varde="1.7" data-namn="en människa" x="${xa}" y="${yM - bh / 2}" width="${f(1.7 * k)}" height="${bh}"/>` + LT(xa - 8, yM + 6, 'en människa', 'fig-hoger') + LT(xa + 1.7 * k + 8, yM + 6, '1,7 m', 'fig-vanster');
+      const yA = yM + 26;
+      for (let m = 0; m <= 7; m++) { const x = xa + m * k; s += `<line class="fig-ljud-tick" data-m="${m}" x1="${x}" y1="${yA}" x2="${x}" y2="${yA + 6}"/>` + (m % 2 ? '' : LT(x, yA + 26, String(m), 'fig-mitt')); }
+      s += `<line class="fig-ljud-axel-linje" x1="${xa}" y1="${yA}" x2="${xa + 7 * k + 6}" y2="${yA}"/>` + LT(xa - 8, yA + 26, 'm', 'fig-hoger fig-ljud-axeltext');
+      s += `<g data-skala="${k}" data-xa="${xa}"></g>`;
+      H = yA + 38;
+      beskr = 'Ett stapeldiagram över hur stor öppningen är, objektivlinsen eller spegeln, i samma skala: Galileis kikare ungefär 0,04 m och Newtons teleskop ungefär 0,03 m, så små att staplarna knappt syns, Hubble 2,4 m och James Webb 6,5 m. ' +
+        'Under dem, som jämförelse, en människa på 1,7 m.';
+    } else if (lage === 'prisma-steg') {
+      // IV C1: vitt ljus genom ett prisma i fyra steg. Snells lag med förstorade brytningsindex (rött 1,48 … violett 1,62),
+      // så att skillnaden syns: vid första ytan mot normalen, vid andra från normalen, violett mest. Färgerna i spektralfärger.
+      const A = [190, 34], Bv = [104, 214], Cv = [276, 214], N = [['rott', 1.48], ['orange', 1.505], ['gult', 1.53], ['gront', 1.555], ['blatt', 1.585], ['violett', 1.62]];
+      const ut1 = enh(A[1] - Bv[1], -(A[0] - Bv[0])), ut2 = enh(Cv[1] - A[1], -(Cv[0] - A[0]));       // utåtriktade normaler
+      const S0 = [10, 178], P1 = [A[0] + (Bv[0] - A[0]) * 0.56, A[1] + (Bv[1] - A[1]) * 0.56], d0 = enh(P1[0] - S0[0], P1[1] - S0[1]), xSk = 418;
+      s += `<polygon class="fig-ljus-prisma" points="${A.join(',')} ${Bv.join(',')} ${Cv.join(',')}"/>`;
+      s += `<line class="fig-skarm4" x1="${xSk + 4}" y1="60" x2="${xSk + 4}" y2="250"/>`;
+      s += NL([P1[0] + 46 * ut1[0], P1[1] + 46 * ut1[1]], [P1[0] - 40 * ut1[0], P1[1] - 40 * ut1[1]], 'data-yta="1"');
+      s += vitt4(S0, P1, 'data-roll="in"');
+      const slut = {};
+      N.forEach(([farg, n]) => { const d1 = bryt3(d0, ut1, 1, n), P2 = skarning(P1, d1, A, enh(Cv[0] - A[0], Cv[1] - A[1])), d2 = bryt3(d1, [-ut2[0], -ut2[1]], n, 1), P3 = vidX(P2, d2, xSk);
+        slut[farg] = { P2, P3 };
+        s += fStr4(P1, P2, farg, `data-roll="i-prismat" data-n="${n}"`, false) + fStr4(P2, P3, farg, `data-roll="ut" data-n="${n}"`, farg === 'gult'); });
+      const Pm = slut.gult.P2; s += NL([Pm[0] + 40 * ut2[0], Pm[1] + 40 * ut2[1]], [Pm[0] - 40 * ut2[0], Pm[1] - 40 * ut2[1]], 'data-yta="2"');
+      s += `<g data-prisma4="" data-n1="${f(ut1[0] * 1000) / 1000},${f(ut1[1] * 1000) / 1000}" data-n2="${f(ut2[0] * 1000) / 1000},${f(ut2[1] * 1000) / 1000}"></g>`;
+      s += borjaHar(40, 196, 'fig-mitt') + steg(1, 40, 218, ['vitt ljus'], 1);
+      s += steg(2, 96, 66, ['mot normalen,', 'lite olika mycket'], 0);
+      s += steg(3, 300, 40, ['från normalen,', 'färgerna skiljs åt'], 1);
+      s += steg(4, 386, 236, ['spektrum:', 'rött överst'], -1);
+      H = 280; nSteg = 4;
+      beskr = 'Ett prisma delar upp vitt ljus, i fyra steg. 1: en smal stråle vitt ljus går mot prismats ena sida. 2: vid första ytan bryts ljuset mot normalen, och färgerna bryts lite olika mycket. ' +
+        '3: vid andra ytan bryts ljuset igen, från normalen, och färgerna skiljs åt mer. 4: på skärmen syns ett spektrum, med rött överst och violett nederst. Violett bryts mest och rött minst. Strålarna i prismat och efter det är ritade i sina färger.';
+    } else if (lage === 'synligt-band') {
+      // IV C2: det synliga spektrumet 380–750 nm som ett band i spektralfärger, med våglängdsaxeln under och namnen där
+      // färgerna ligger; ovanför en våg vars våglängd växer från violett till rött (i proportion: 380 nm ↔ 19 enheter)
+      struktur = true;
+      const x0 = 30, x1 = 410, X = nm => x0 + (nm - 380) / 370 * (x1 - x0), yB = 128, hB = 30;
+      s += vagSvep4(x0, x1, 46, 16, 19, 37.5, 'fig-vag4', 'data-roll="vag"');
+      s += spekBand4(x0, yB, x1 - x0, hB, 380, 750, 'data-roll="bandet"');
+      const namn = [['violett', 415, 0], ['blått', 465, 1], ['grönt', 530, 0], ['gult', 578, 1], ['orange', 605, 0], ['rött', 670, 1]];
+      namn.forEach(([n, nm, r]) => { const x = X(nm), y = r ? 114 : 84; s += `<line class="fig-ledare" x1="${f(x)}" y1="${y + 4}" x2="${f(x)}" y2="${yB - 2}"/>` + `<text x="${f(x)}" y="${y}" class="fig-text fig-kast-text fig-mitt fig-halo" data-farg-namn="${n}" data-nm="${nm}">${n}</text>`; });
+      s += `<line class="fig-ljud-axel-linje" x1="${x0}" y1="${yB + hB + 4}" x2="${x1}" y2="${yB + hB + 4}"/>`;
+      [400, 500, 600, 700].forEach(nm => { s += `<line class="fig-ljud-tick" data-nm="${nm}" x1="${f(X(nm))}" y1="${yB + hB + 4}" x2="${f(X(nm))}" y2="${yB + hB + 10}"/>` + LT(X(nm), yB + hB + 32, String(nm), 'fig-mitt'); });
+      s += LT(x1, yB + hB + 58, 'våglängd (nm)', 'fig-hoger fig-ljud-axeltext') + `<g data-x0="${x0}" data-x1="${x1}" data-nm0="380" data-nm1="750"></g>`;
+      H = yB + hB + 68;
+      beskr = 'Det synliga spektrumet som ett färgband från violett till rött, med en våglängdsaxel under som visar 400, 500, 600 och 700 nanometer. Färgernas namn står där de ligger: violett, blått, grönt, gult, orange och rött. ' +
+        'Ovanför bandet en våg som har kort våglängd vid violett och lång vid rött.';
+    } else if (lage === 'regnbage') {
+      // IV C3: schematisk sidovy, inte i skala. Solen bakom betraktaren (20° över horisonten); riktningen rakt mitt emot solen
+      // går genom huvudets skugga (streckad). Rött når ögat från droppar 42° från den linjen, violett från droppar 40° från den.
+      // Förstorad droppe: in (bryts), mot baksidan (reflekteras), ut (bryts), i 59° infallsvinkel; skillnaden mellan
+      // färgerna är förstorad i droppen (n = 1,333 och 1,44), så att den syns.
+      const yG = 268, ogo = [64, 218], e = 20 * GR, dS = [Math.cos(e), Math.sin(e)];
+      s += `<line class="fig-bord" x1="8" y1="${yG}" x2="214" y2="${yG}"/>` + gubbe(60, yG, 56);
+      s += `<circle class="fig-ljus-ogpunkt" data-oga="" cx="${ogo[0]}" cy="${ogo[1]}" r="2.4"/>`;
+      // linjen mitt emot solen
+      const tG = (yG - ogo[1]) / dS[1], mot = [ogo[0] + dS[0] * tG, yG];
+      s += `<line class="fig-regn4-mot" data-roll="mot-solen" x1="${ogo[0]}" y1="${ogo[1]}" x2="${f(mot[0])}" y2="${f(mot[1])}"/>`;
+      // dropparna och strålarna: solljus in längs dS, färgat ljus ut mot ögat
+      const dropp = {};
+      [['rott', 42], ['violett', 40]].forEach(([farg, v]) => { const a = e - v * GR, D = [ogo[0] + 248 * Math.cos(a), ogo[1] + 248 * Math.sin(a)]; dropp[farg] = D;
+        s += vitt4([D[0] - 150 * dS[0], D[1] - 150 * dS[1]], [D[0] - 5 * dS[0], D[1] - 5 * dS[1]], `data-roll="sol" data-till="${farg}"`, farg === 'rott');
+        s += `<circle class="fig-regn4-droppe" data-farg="${farg}" cx="${f(D[0])}" cy="${f(D[1])}" r="5"/>` + fStr4([D[0] - 5 * Math.cos(a), D[1] - 5 * Math.sin(a)], ogo, farg, `data-roll="till-ogat" data-vinkel="${v}"`, true);
+        s += vinkelBage(ogo[0], ogo[1], farg === 'rott' ? 96 : 70, e, a, `data-vinkel="${v}" data-farg="${farg}"`).replace('class="fig-vinkel"', `class="fig-regn4-vinkel fig-spek-${farg}"`); });
+      s += LT(ogo[0] + 106, ogo[1] - 34, '42°', 'fig-vanster fig-halo fig-spek-text-rott') + LT(ogo[0] + 78, ogo[1] - 10, '40°', 'fig-vanster fig-halo fig-spek-text-violett');
+      s += sol3(28, 28, 12);
+      // den förstorade droppen
+      const C = [360, 72], R = 42, nF = { rott: 1.333, violett: 1.44 }, iv = 59 * GR;
+      s += `<line class="fig-regn4-lupp" x1="${f(dropp.violett[0] + 3)}" y1="${f(dropp.violett[1] - 4)}" x2="${f(C[0] - R * 0.5)}" y2="${f(C[1] + R * 0.86)}"/>`;
+      s += `<circle class="fig-regn4-stor" cx="${C[0]}" cy="${C[1]}" r="${R}"/>`;
+      // ingångspunkten: normalen (utåt) vriden 59° från −dS, åt det håll som ger utgång nedåt vänster
+      const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
+      const n1 = rot([-dS[0], -dS[1]], iv), E1 = [C[0] + R * n1[0], C[1] + R * n1[1]];
+      s += vitt4([E1[0] - 44 * dS[0], E1[1] - 44 * dS[1]], E1, 'data-roll="in-droppen"');
+      const ut = {};
+      ['rott', 'violett'].forEach(farg => { const d1 = bryt3(dS, n1, 1, nF[farg]);
+        const t1 = -2 * skal([E1[0] - C[0], E1[1] - C[1]], d1), E2 = [E1[0] + d1[0] * t1, E1[1] + d1[1] * t1];
+        const n2 = enh(C[0] - E2[0], C[1] - E2[1]), d2 = spegla(d1, n2), t2 = -2 * skal([E2[0] - C[0], E2[1] - C[1]], d2), E3 = [E2[0] + d2[0] * t2, E2[1] + d2[1] * t2];
+        const n3 = enh(E3[0] - C[0], E3[1] - C[1]), d3 = bryt3(d2, [-n3[0], -n3[1]], nF[farg], 1); ut[farg] = d3;
+        s += fStr4(E1, E2, farg, `data-roll="i-droppen" data-n="${nF[farg]}"`, false) + fStr4(E2, E3, farg, `data-roll="reflekterad" data-n="${nF[farg]}"`, false) +
+          fStr4(E3, [E3[0] + 50 * d3[0], E3[1] + 50 * d3[1]], farg, `data-roll="ut-droppen" data-n="${nF[farg]}"`, farg === 'rott'); });
+      s += `<g data-droppe="" data-cx="${C[0]}" data-cy="${C[1]}" data-r="${R}"></g>`;
+      s += borjaHar(80, 22, 'fig-vanster') + steg(1, 66, 46, ['solljus bakifrån'], 1);
+      s += steg(2, 300, 24, ['bryts in'], -1) + steg(3, 424, 130, ['reflekteras'], -1) + steg(4, 300, 78, ['bryts ut'], -1);
+      s += steg(5, 236, 242, ['42° och 40° från', 'huvudets skugga'], 1);
+      s += steg(6, 306, 182, ['rött ytterst,', 'violett innerst'], 1);
+      H = 282; nSteg = 6;
+      beskr = 'Regnbågen i sex steg, en schematisk sidovy som inte är i skala. 1: solljus kommer in bakifrån, över betraktarens huvud. 2: i en regndroppe, ritad förstorad, bryts ljuset när det går in, och färgerna skiljs åt. 3: ljuset reflekteras mot droppens baksida. 4: ljuset bryts igen när det går ut. ' +
+        '5: vinklarna mäts vid ögat från riktningen rakt mitt emot solen, genom huvudets skugga: rött ungefär 42°, violett ungefär 40°. 6: rött ljus når ögat från droppar högre upp och violett från droppar längre ned, så regnbågen har rött ytterst och violett innerst. ' +
+        'I den förstorade droppen är skillnaden mellan färgerna överdriven, och strålarna efter droppen är ritade i sina färger.';
+    } else if (lage === 'rod-yta') {
+      // IV C4: samma röda yta i vitt och i blått ljus. Vitt ljus: bara rött reflekteras mot ögat. Blått ljus: inget
+      // reflekteras, och ytan ser svart ut.
+      struktur = true;
+      const panel = (x0, vitt) => { const T = [x0 + 104, 150], E = [x0 + 196, 62];
+        let t = `<g class="fig-ljus-panel" data-panel="${vitt ? 'vitt' : 'blatt'}">`;
+        t += `<rect class="${vitt ? 'fig-farg4-rodyta' : 'fig-farg4-svartyta'}" data-yta="" x="${x0 + 40}" y="${T[1]}" width="128" height="24"/>`;
+        t += vitt ? vitt4([x0 + 14, 50], T, 'data-roll="in"') : fStr4([x0 + 14, 50], T, 'blatt', 'data-roll="in"');
+        if (vitt) t += fStr4(T, [E[0] - 14, E[1] + 6], 'rott', 'data-roll="ut"');
+        t += ogaFig(E[0], E[1], -1);
+        return t + '</g>'; };
+      s += panel(0, true) + panel(220, false) + `<line class="fig-ljud-skilje" x1="220" y1="20" x2="220" y2="246"/>`;
+      s += LT(110, 206, 'vitt ljus:', 'fig-mitt fig-energi-ord') + LT(110, 232, 'ytan ser röd ut', 'fig-mitt') + LT(330, 206, 'blått ljus:', 'fig-mitt fig-energi-ord') + LT(330, 232, 'ytan ser svart ut', 'fig-mitt');
+      H = 246;
+      beskr = 'Samma röda yta två gånger. Till vänster träffas den av vitt ljus, och bara en röd stråle reflekteras mot ögat: ytan ser röd ut. Till höger träffas den av blått ljus, och inget ljus reflekteras: ytan ser svart ut.';
+    } else if (lage === 'rott-filter') {
+      // IV C5: vitt ljus genom ett prisma (förstorade brytningsindex, som C1); ett rött filter står i vägen för hela
+      // spektrumet, och bara den röda delen når skärmen bakom
+      struktur = true;
+      const A = [128, 46], Bv = [64, 206], Cv = [192, 206], N = [['rott', 1.48], ['orange', 1.505], ['gult', 1.53], ['gront', 1.555], ['blatt', 1.585], ['violett', 1.62]];
+      const ut1 = enh(A[1] - Bv[1], -(A[0] - Bv[0])), ut2 = enh(Cv[1] - A[1], -(Cv[0] - A[0])), S0 = [8, 170], P1 = [A[0] + (Bv[0] - A[0]) * 0.56, A[1] + (Bv[1] - A[1]) * 0.56], d0 = enh(P1[0] - S0[0], P1[1] - S0[1]);
+      const xF = 316, xSk = 410;
+      s += `<polygon class="fig-ljus-prisma" points="${A.join(',')} ${Bv.join(',')} ${Cv.join(',')}"/>` + vitt4(S0, P1, 'data-roll="in"');
+      N.forEach(([farg, n]) => { const d1 = bryt3(d0, ut1, 1, n), P2 = skarning(P1, d1, A, enh(Cv[0] - A[0], Cv[1] - A[1])), d2 = bryt3(d1, [-ut2[0], -ut2[1]], n, 1), P3 = vidX(P2, d2, xF);
+        s += fStr4(P1, P2, farg, 'data-roll="i-prismat"', false) + fStr4(P2, P3, farg, 'data-roll="till-filtret"', farg === 'gult');
+        if (farg === 'rott') s += fStr4(P3, vidX(P2, d2, xSk), farg, 'data-roll="genom-filtret"'); });
+      s += `<rect class="fig-farg4-filter" data-filter="rott" x="${xF}" y="60" width="10" height="200"/><line class="fig-skarm4" x1="${xSk + 4}" y1="60" x2="${xSk + 4}" y2="260"/>`;
+      s += LT(xF + 5, 50, 'rött filter', 'fig-mitt') + LT(xSk + 4, 284, 'skärm', 'fig-hoger') + LT(40, 270, 'vitt ljus', 'fig-vanster');
+      H = 292;
+      beskr = 'Vitt ljus går in i ett prisma, och spektrumet sprids ut. Ett rött filter står i vägen för alla färgerna, och bara den röda delen kommer igenom och når skärmen bakom. Strålarna är ritade i sina färger.';
+    } else if (lage === 'fargblandning') {
+      // IV C6: additiv blandning (rött, grönt och blått ljus på svart) och subtraktiv (cyan, magenta och gul färg på vitt).
+      // Varje överlapp är en egen yta (cirkeln klippt av de andra), med den blandning den får.
+      struktur = true;
+      const r = 42, uid = 'fig-bl4-' + (++ljusNr);
+      const panel = (x0, add) => { const c0 = [x0 + 110, 104], P = [[c0[0], c0[1] - 26], [c0[0] - 24, c0[1] + 16], [c0[0] + 24, c0[1] + 16]];
+        const F = add ? ['rott', 'gront', 'blatt'] : ['cyan', 'magenta', 'gult'], id = k => `${uid}-${add ? 'a' : 's'}-${k}`;
+        const mix = add ? { 'rott+gront': 'gult', 'gront+blatt': 'cyan', 'rott+blatt': 'magenta', 'rott+gront+blatt': 'vitt' } : { 'cyan+magenta': 'blatt', 'magenta+gult': 'rott', 'cyan+gult': 'gront', 'cyan+magenta+gult': 'svart' };
+        let t = `<g class="fig-ljus-panel" data-panel="${add ? 'additiv' : 'subtraktiv'}"><defs>` + P.map((p, k) => `<clipPath id="${id(k)}"><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${r}"/></clipPath>`).join('') + '</defs>';
+        t += `<rect class="${add ? 'fig-farg4-svart-bg' : 'fig-farg4-vit-bg'}" x="${x0 + 12}" y="22" width="196" height="166" rx="4"/>`;
+        P.forEach((p, k) => { t += `<circle class="fig-bl4-${F[k]}" data-cirkel="${F[k]}" data-blandning="${F[k]}" cx="${f(p[0])}" cy="${f(p[1])}" r="${r}"/>`; });
+        // överlappen två och två, sedan alla tre; en punkt inne i varje yta (för grinden)
+        const inne = idx => { let best = null; for (let y = c0[1] - 80; y <= c0[1] + 80; y += 2) for (let x = c0[0] - 80; x <= c0[0] + 80; x += 2) {
+          const ok = P.every((p, k) => (Math.hypot(x - p[0], y - p[1]) < r - 3) === idx.includes(k)); if (ok) { const m = Math.min(...P.map(p => Math.abs(Math.hypot(x - p[0], y - p[1]) - r))); if (!best || m > best[2]) best = [x, y, m]; } } return best; };
+        [[0, 1], [1, 2], [0, 2], [0, 1, 2]].forEach(idx => { const namn = idx.map(k => F[k]).join('+'), farg = mix[namn], p = P[idx[idx.length - 1]], pk = inne(idx);
+          let el = `<circle class="fig-bl4-${farg}" data-blandning="${namn}" data-farg="${farg}" data-punkt="${f(pk[0])},${f(pk[1])}" cx="${f(p[0])}" cy="${f(p[1])}" r="${r}"/>`;
+          idx.slice(0, -1).forEach(k => { el = `<g clip-path="url(#${id(k)})">${el}</g>`; }); t += el; });
+        return t + '</g>'; };
+      s += panel(0, true) + panel(220, false);
+      s += LT(110, 214, 'ljus: additiv', 'fig-mitt fig-energi-ord') + LT(330, 214, 'målarfärg: subtraktiv', 'fig-mitt fig-energi-ord');
+      H = 226;
+      beskr = 'Två sorters färgblandning sida vid sida. Till vänster tre överlappande cirklar av ljus på svart bakgrund, i rött, grönt och blått: där rött och grönt överlappar blir det gult, grönt och blått ger cyan, rött och blått ger magenta, och i mitten, där alla tre möts, blir det vitt. ' +
+        'Till höger tre överlappande cirklar av målarfärg på vit bakgrund, i cyan, magenta och gult: cyan och magenta ger blått, magenta och gult ger rött, cyan och gult ger grönt, och i mitten blir det nästan svart.';
+    } else if (lage === 'fargade-skuggor') {
+      // IV C7: sett uppifrån. En röd, en grön och en blå lampa lyser mot en vit vägg; en hand skymmer en lampa i taget på
+      // tre ställen (skuggan räknad som handens kanter projicerade från varje lampa). Där en lampa skyms får väggen de två
+      // andras ljus: rött skymt ger cyan, grönt magenta, blått gult.
+      const xL = 40, xH = 196, xV = 350, hand = [102, 116], L = [['rott', 70], ['gront', 104], ['blatt', 138]];
+      const blandat = { rott: 'cyan', gront: 'magenta', blatt: 'gult' }, namn = { cyan: 'cyan', magenta: 'magenta', gult: 'gul' };
+      s += `<rect class="fig-farg4-vagg" x="${xV}" y="20" width="12" height="194"/>`;
+      L.forEach(([farg, y]) => { [hand[0], hand[1]].forEach(yh => { const yv = y + (yh - y) * (xV - xL) / (xH - xL); s += fStr4([xL + 8, y], [xV, yv], farg, `data-roll="kant" data-lampa="${farg}"`, false, 'fig-farg4-tunn'); }); });
+      L.forEach(([farg, y]) => { const y1 = y + (hand[0] - y) * (xV - xL) / (xH - xL), y2 = y + (hand[1] - y) * (xV - xL) / (xH - xL), b = blandat[farg];
+        s += `<rect class="fig-bl4-${b}" data-skugga="${farg}" data-farg="${b}" data-y1="${f(y1)}" data-y2="${f(y2)}" x="${xV}" y="${f(y1)}" width="12" height="${f(y2 - y1)}"/>`;
+        s += LT(xV + 20, (y1 + y2) / 2 + 7, namn[b], 'fig-vanster');
+        s += `<circle class="fig-bl4-${farg} fig-farg4-lampa" data-lampa="${farg}" data-y="${y}" cx="${xL}" cy="${y}" r="9"/>`; });
+      s += `<rect class="fig-farg4-hand" data-hand="" data-y1="${hand[0]}" data-y2="${hand[1]}" data-x="${xH}" x="${xH - 5}" y="${hand[0]}" width="10" height="${hand[1] - hand[0]}" rx="4"/>`;
+      s += `<g data-lamporna="${xL}" data-vaggen="${xV}"></g>`;
+      s += borjaHar(40, 180, 'fig-mitt') + steg(1, 40, 202, ['tre lampor, väggen vit'], 1);
+      s += steg(2, xH, 168, ['en hand'], 1) + steg(3, 226, 28, ['skymmer en', 'lampa i taget'], 1);
+      s += steg(4, 424, 228, ['skuggorna blir färgade'], -1);
+      H = 244; nSteg = 4;
+      beskr = 'Färgade skuggor sedda uppifrån, i fyra steg. 1: en röd, en grön och en blå lampa bredvid varandra lyser mot en vit vägg, och där alla tre når blir väggen vit. 2: en hand står framför lamporna. 3: handen skymmer en lampa i taget, på tre olika ställen på väggen. ' +
+        '4: där den röda lampan skyms blir skuggan cyan, där den gröna skyms blir den magenta och där den blå skyms blir den gul.';
+    } else if (lage === 'solnedgang') {
+      // IV C8: inte i skala. Jorden (en båge) med ett tunt luftlager. Mitt på dagen: solljuset går en kort väg genom
+      // luften, lite blått sprids åt sidan. Solnedgång: solljuset går längs jordytan, en lång väg genom luften, och nästan
+      // allt blått sprids bort längs vägen; rött ljus når betraktaren. Vägen genom luften räknas.
+      struktur = true;
+      const RJ = 300, h = 40, panel = (x0, dag) => { const C = [x0 + 62, 140 + RJ], O = [C[0], 140], yTopp = C[1] - RJ - h;
+        let t = `<g class="fig-ljus-panel" data-panel="${dag ? 'dag' : 'kvall'}">`;
+        t += `<path class="fig-farg4-luft" d="M${x0 + 2} ${f(C[1] - Math.sqrt((RJ + h) ** 2 - (x0 + 2 - C[0]) ** 2))} A${RJ + h} ${RJ + h} 0 0 1 ${x0 + 216} ${f(C[1] - Math.sqrt((RJ + h) ** 2 - (x0 + 216 - C[0]) ** 2))} L${x0 + 216} ${f(C[1] - Math.sqrt(RJ ** 2 - (x0 + 216 - C[0]) ** 2))} A${RJ} ${RJ} 0 0 0 ${x0 + 2} ${f(C[1] - Math.sqrt(RJ ** 2 - (x0 + 2 - C[0]) ** 2))} Z"/>`;
+        t += `<path class="fig-farg4-jord" d="M${x0 + 2} ${f(C[1] - Math.sqrt(RJ ** 2 - (x0 + 2 - C[0]) ** 2))} A${RJ} ${RJ} 0 0 1 ${x0 + 216} ${f(C[1] - Math.sqrt(RJ ** 2 - (x0 + 216 - C[0]) ** 2))} L${x0 + 216} 250 L${x0 + 2} 250 Z"/>`;
+        // solljuset: in i luftlagret och till betraktaren
+        const d = dag ? enh(0.26, 1) : enh(-1, 0.012), Pin = (() => { const v = [O[0] - C[0], O[1] - C[1]], b = skal(v, d), c = skal(v, v) - (RJ + h) ** 2, u = -b - Math.sqrt(b * b - c); return [O[0] + u * d[0], O[1] + u * d[1]]; })();
+        const vag = Math.hypot(O[0] - Pin[0], O[1] - Pin[1]), S = [Pin[0] - (dag ? 70 : 8) * d[0], Pin[1] - (dag ? 70 : 8) * d[1]];
+        t += `<circle class="fig-farg4-sol" cx="${f(S[0] - 8 * d[0])}" cy="${f(S[1] - 8 * d[1])}" r="12"/>`;
+        t += vitt4(S, Pin, 'data-roll="sol"', false);
+        if (dag) t += vitt4(Pin, O, `data-roll="genom-luften" data-vag="${f(vag)}" data-farg-fram="vitt"`, true);
+        else { const M = [(Pin[0] + O[0]) / 2, (Pin[1] + O[1]) / 2]; t += `<g data-roll="genom-luften" data-vag="${f(vag)}" data-farg-fram="rott">` + vitt4(Pin, [Pin[0] + (O[0] - Pin[0]) * 0.25, Pin[1] + (O[1] - Pin[1]) * 0.25], '', false) +
+          fStr4([Pin[0] + (O[0] - Pin[0]) * 0.25, Pin[1] + (O[1] - Pin[1]) * 0.25], M, 'orange', '', false) + fStr4(M, O, 'rott', '', true) + '</g>'; }
+        // blått som sprids åt sidan längs vägen
+        const nSp = dag ? 1 : 5;
+        for (let i = 0; i < nSp; i++) { const tt = (i + 0.6) / (nSp + 0.4), P = [Pin[0] + (O[0] - Pin[0]) * tt, Pin[1] + (O[1] - Pin[1]) * tt], a = (dag ? -20 : -110 + (i % 2) * 40) * GR;
+          t += fStr4(P, [P[0] + 26 * Math.cos(a), P[1] + 26 * Math.sin(a)], 'blatt', 'data-roll="sprids"', false, 'fig-farg4-tunn') + `<circle class="fig-bl4-blatt" cx="${f(P[0] + 26 * Math.cos(a))}" cy="${f(P[1] + 26 * Math.sin(a))}" r="2"/>`; }
+        t += gubbe(O[0], O[1], 22).replace('class="fig-ljud-person"', 'class="fig-ljud-person" data-betraktare=""');
+        return t + '</g>'; };
+      s += panel(0, true) + panel(220, false) + `<line class="fig-ljud-skilje" x1="220" y1="16" x2="220" y2="256"/>`;
+      s += LT(110, 222, 'mitt på dagen', 'fig-mitt fig-energi-ord') + LT(330, 222, 'solnedgång', 'fig-mitt fig-energi-ord') + LT(220, 254, 'inte i skala', 'fig-mitt fig-ljus-skuggtext');
+      H = 264;
+      beskr = 'Solljus mitt på dagen och vid solnedgång, sida vid sida, inte i skala: jorden med ett tunt luftlager. Till vänster står solen högt, och ljuset går en kort väg genom luften. Lite blått ljus sprids åt sidan, solen ser vit eller gul ut och himlen blå. ' +
+        'Till höger står solen vid horisonten, och ljuset går en lång väg genom luften. Nästan allt blått ljus sprids bort längs vägen, och det som når betraktaren är rött ljus.';
+    } else if (lage === 'spektrallinjer') {
+      // IV C9: principbild med ett påhittat grundämne (linjer vid 434, 486, 589 och 656 nm): kontinuerligt spektrum,
+      // emissionsspektrum (ljusa linjer på mörkt) och absorptionsspektrum (mörka linjer på exakt samma våglängder)
+      struktur = true;
+      const x0 = 20, x1 = 420, X = nm => x0 + (nm - 380) / 370 * (x1 - x0), hB = 24, linjer = [434, 486, 589, 656];
+      const rad = (y, typ, namn) => { let t = `<g data-rad="${typ}">`;
+        if (typ === 'emission') { t += `<rect class="fig-farg4-svart-bg" x="${x0}" y="${y}" width="${x1 - x0}" height="${hB}"/>`;
+          linjer.forEach(nm => { t += `<rect class="fig-spek-${fargAv4(nm)}" data-linje="${nm}" data-x="${f(X(nm))}" x="${f(X(nm) - 2)}" y="${y}" width="4" height="${hB}"/>`; }); }
+        else { t += spekBand4(x0, y, x1 - x0, hB, 380, 750, 'data-roll="kontinuerligt"');
+          if (typ === 'absorption') linjer.forEach(nm => { t += `<rect class="fig-farg4-svartlinje" data-linje="${nm}" data-x="${f(X(nm))}" x="${f(X(nm) - 2)}" y="${y}" width="4" height="${hB}"/>`; }); }
+        return t + '</g>' + rader(x0, y + hB + 24, namn, 'fig-vanster'); };
+      s += rad(10, 'kontinuerligt', ['kontinuerligt spektrum: glödande fast ämne']);
+      s += rad(80, 'emission', ['emissionsspektrum: lysande tunn gas']);
+      s += rad(150, 'absorption', ['absorptionsspektrum: samma gas framför', 'ett glödande ämne']);
+      H = 236;
+      beskr = 'Tre spektrum under varandra, en principbild med ett påhittat grundämne. Överst ett kontinuerligt spektrum från violett till rött, från ett glödande fast ämne. I mitten ett nästan svart band med några skarpa ljusa linjer, emissionsspektrumet från en lysande tunn gas. ' +
+        'Nederst ett kontinuerligt spektrum med mörka linjer på exakt samma ställen som de ljusa linjerna, absorptionsspektrumet när samma gas står framför ett glödande ämne.';
+    } else if (lage === 'em-spektrum') {
+      // IV D1: våglängden på logaritmisk skala från 10⁻¹² m till 10³ m, lika långt mellan tiopotenserna (26,7 enheter).
+      // Områdena (gränserna ungefärliga) i neutrala toner, synligt ljus (380–750 nm) smalt i spektralfärger. Namnen med
+      // exempel ovanför och under axeln, så att ledarna inte korsar något namn. Pilarna överst pekar mot kort våglängd.
+      struktur = true;
+      const x0 = 20, x1 = 420, X = lg => x0 + (lg + 12) / 15 * (x1 - x0), AX = 178, hA = 14, lg = Math.log10;
+      const omr = [['gamma', -12, -11], ['rontgen', -11, -8], ['uv', -8, lg(380e-9)], ['synligt', lg(380e-9), lg(750e-9)], ['ir', lg(750e-9), -3], ['mikro', -3, 0], ['radio', 0, 3]];
+      s += pil4([196, 34], [x0, 34], 'fig-em4-pil', 'data-pil="frekvens"') + LT(108, 24, 'högre frekvens', 'fig-mitt fig-halo');
+      s += pil4([x1, 34], [236, 34], 'fig-em4-pil', 'data-pil="energi"') + LT(328, 24, 'mer energi per foton', 'fig-mitt fig-halo');
+      s += vagSvep4(x0, x1, 57, 9, 5, 64, 'fig-vag4', 'data-roll="vag"');
+      omr.forEach(([n, a, b], i) => { s += n === 'synligt' ? spekBand4(X(a), AX, X(b) - X(a), hA, 380, 750, `data-omrade="synligt" data-lg0="${f(a * 1000) / 1000}" data-lg1="${f(b * 1000) / 1000}"`)
+        : `<rect class="fig-em4-omrade fig-em4-ton${i % 2}" data-omrade="${n}" data-lg0="${f(a * 1000) / 1000}" data-lg1="${f(b * 1000) / 1000}" x="${f(X(a))}" y="${AX}" width="${f(X(b) - X(a))}" height="${hA}"/>`; });
+      for (let e = -12; e <= 3; e++) s += `<line class="fig-ljud-tick" data-exp="${e}" x1="${f(X(e))}" y1="${AX + hA}" x2="${f(X(e))}" y2="${AX + hA + 5}"/>`;
+      // namnen: [område, rader, x (ankare), ankare, över/under, rad (0 närmast)]
+      const mitt = n => { const o = omr.find(x => x[0] === n); return X((o[1] + o[2]) / 2); };
+      const N = [['gamma', ['gammastrålning', 'strålbehandling'], 8, 'fig-vanster', -1, 0], ['ir', ['infrarött', 'värmekamera'], mitt('ir'), 'fig-mitt', -1, 0],
+        ['uv', ['ultraviolett', 'solbränna'], mitt('uv'), 'fig-mitt', -1, 1], ['radio', ['radiovågor', 'radio'], 432, 'fig-hoger', -1, 1],
+        ['rontgen', ['röntgenstrålning', 'röntgenbild'], 30, 'fig-vanster', 1, 0], ['mikro', ['mikrovågor', 'mikrovågsugn och wifi'], mitt('mikro') - 6, 'fig-mitt', 1, 0],
+        ['synligt', ['synligt ljus', 'ögat, 380–750 nm'], mitt('synligt'), 'fig-mitt', 1, 1]];
+      N.forEach(([n, rr, x, k, sida, rad]) => { const xm = mitt(n);
+        if (sida < 0) { const yN = AX - 40 - rad * 52; s += ledare(xm, AX - 2, xm, yN + 34) + `<text x="${f(x)}" y="${yN}" class="fig-text fig-kast-text ${k} fig-energi-ord fig-halo" data-namn="${n}">${esc(rr[0])}</text>` + LT(x, yN + 26, rr[1], k + ' fig-halo'); }
+        else { const yN = AX + hA + 30 + rad * 52; s += ledare(xm, AX + hA + 6, xm, yN - 20) + `<text x="${f(x)}" y="${yN}" class="fig-text fig-kast-text ${k} fig-energi-ord fig-halo" data-namn="${n}">${esc(rr[0])}</text>` + rr.slice(1).map((r, j) => LT(x, yN + 26 * (j + 1), r, k + ' fig-halo')).join(''); } });
+      const yS = AX + hA + 30 + 52 + 26 + 30;
+      s += `<line class="fig-em4-kant" x1="${x0}" y1="${AX + hA + 6}" x2="${x0}" y2="${yS - 20}"/><line class="fig-em4-kant" x1="${x1}" y1="${AX + hA + 6}" x2="${x1}" y2="${yS - 20}"/>`;
+      s += LT(x0, yS, '0,000 000 000 001 m', 'fig-vanster') + LT(x1, yS, '1 000 m', 'fig-hoger') + LT(296, yS, 'våglängd', 'fig-mitt fig-ljud-axeltext');
+      s += `<g data-axel="" data-x0="${x0}" data-x1="${x1}" data-lg0="-12" data-lg1="3"></g>`;
+      H = yS + 12;
+      beskr = 'Det elektromagnetiska spektrumet längs en vågrät axel med våglängden på logaritmisk skala, från 0,000 000 000 001 m till vänster till 1 000 m till höger, med lika långt mellan varje tiopotens. Ovanför axeln en våg som har kort våglängd till vänster och lång till höger, och överst två pilar mot vänster: högre frekvens och mer energi per foton. ' +
+        'Områdena från vänster: gammastrålning (strålbehandling), röntgenstrålning (röntgenbild), ultraviolett (solbränna), ett smalt band synligt ljus i regnbågens färger från 380 till 750 nm (ögat), infrarött (värmekamera), mikrovågor (mikrovågsugn och wifi) och radiovågor (radio).';
+    } else if (lage === 'foton-energi') {
+      // IV D2: samma amplitud; energistapeln i proportion till frekvensen (våglängderna 80 och 16: fem gånger)
+      struktur = true;
+      const rad = (y, lam, stapel, namn) => `<g data-rad="${lam > 40 ? 'lang' : 'kort'}">` + vag4([20, y], [256, y], 16, lam, 0, 'fig-vag4', `data-roll="vag"`) +
+        `<rect class="fig-em4-energi" data-energi="${f(stapel)}" x="${300}" y="${f(y + 24 - stapel)}" width="34" height="${f(stapel)}"/><line class="fig-ljud-axel-linje" x1="292" y1="${y + 24}" x2="344" y2="${y + 24}"/></g>` +
+        rader(20, y + 54, namn, 'fig-vanster');
+      s += rad(52, 80, 12, ['lång våglängd, låg frekvens:', 'lite energi per foton']);
+      s += rad(188, 16, 60, ['kort våglängd, hög frekvens:', 'mycket energi per foton']);
+      s += LT(317, 26, 'energi', 'fig-mitt fig-ljud-axeltext');
+      H = 282;
+      beskr = 'Två vågor med samma amplitud. Överst en lång våg, med lång våglängd och låg frekvens, och en liten stapel: lite energi per foton. Nederst en kort, tät våg, med kort våglängd och hög frekvens, och en stor stapel: mycket energi per foton.';
+    } else if (lage === 'herschel') {
+      // IV D3: sett från sidan. Solljus genom en springa i en mörk skärm till ett prisma; spektrumet faller på bordet.
+      // Prismat räknas som i C1 (förstorade brytningsindex) och hela uppställningen vrids 38°, så att ljuset faller brant mot
+      // bordet. Infrarött (n = 1,455, streckat: inget syns) hamnar strax utanför det röda. Termometrar i det blå, gula och
+      // röda, strax utanför det röda och en kontrolltermometer i skuggan vid sidan av, utanför allt ljus.
+      const yB = 240, N = [['rott', 1.48], ['orange', 1.505], ['gult', 1.53], ['gront', 1.555], ['blatt', 1.585], ['violett', 1.62], ['ir', 1.455]];
+      const vr = 38 * GR, cs = Math.cos(vr), sn = Math.sin(vr), Q = [118, 92], rp = p => [Q[0] + p[0] * cs - p[1] * sn, Q[1] + p[0] * sn + p[1] * cs], rv = v => [v[0] * cs - v[1] * sn, v[0] * sn + v[1] * cs];
+      const A = [0, -44], Bv = [-38, 26], Cv = [38, 26], P1 = [A[0] + (Bv[0] - A[0]) * 0.56, A[1] + (Bv[1] - A[1]) * 0.56], S0 = [-130, 40], d0 = enh(P1[0] - S0[0], P1[1] - S0[1]);
+      const ut1 = enh(A[1] - Bv[1], -(A[0] - Bv[0])), ut2 = enh(Cv[1] - A[1], -(Cv[0] - A[0]));
+      s += `<rect class="fig-ljus-bord3" x="8" y="${yB}" width="${B - 16}" height="7"/>`;
+      const Sg = rp(S0);
+      s += `<polygon class="fig-ljus-prisma" points="${[A, Bv, Cv].map(rp).map(p => f(p[0]) + ',' + f(p[1])).join(' ')}"/>`;
+      s += vitt4(Sg, rp(P1), 'data-roll="sol"');
+      const traff = {};
+      N.forEach(([farg, n]) => { const d1 = bryt3(d0, ut1, 1, n), P2 = skarning(P1, d1, A, enh(Cv[0] - A[0], Cv[1] - A[1])), d2 = bryt3(d1, [-ut2[0], -ut2[1]], n, 1);
+        const a = rp(P1), b = rp(P2), dv = rv(d2), T = vidY(b, dv, yB); traff[farg] = T[0];
+        s += farg === 'ir' ? `<line class="fig-herschel4-ir" data-roll="ir" x1="${f(b[0])}" y1="${f(b[1])}" x2="${f(T[0])}" y2="${f(T[1])}"/>`
+          : fStr4(a, b, farg, '', false) + fStr4(b, T, farg, 'data-roll="spektrum"', false); });
+      // den mörka skärmen med springan (solljuset kommer bara in där)
+      const sp = [Sg[0] + (rp(P1)[0] - Sg[0]) * 0.3, Sg[1] + (rp(P1)[1] - Sg[1]) * 0.3];
+      s += `<line class="fig-herschel4-skarm" x1="${f(sp[0])}" y1="8" x2="${f(sp[0])}" y2="${f(sp[1] - 5)}"/><line class="fig-herschel4-skarm" x1="${f(sp[0])}" y1="${f(sp[1] + 5)}" x2="${f(sp[0])}" y2="${yB}"/>`;
+      // termometrarna (vätskans höjd i proportion till temperaturen över 18 °C); kontrollen i skuggan längst till höger
+      const xK = 404, term = [['blatt', traff.blatt, 22], ['gult', traff.gult, 23], ['rott', traff.rott, 24.5], ['ir', traff.ir + 3, 26], ['kontroll', xK, 21]];
+      s += `<rect class="fig-herschel4-skugga" data-x1="${xK - 26}" data-x2="${xK + 26}" x="${xK - 26}" y="${yB - 78}" width="52" height="78"/><line class="fig-herschel4-skarm" x1="${xK - 30}" y1="${yB - 80}" x2="${xK + 30}" y2="${yB - 80}"/>`;
+      term.forEach(([n, x, tt]) => { s += termometer4(x, yB - 7, (tt - 18) * 7, tt, `data-term="${n}"`); });
+      s += `<g data-traff="${['violett', 'blatt', 'gult', 'rott', 'ir'].map(k => k + ':' + f(traff[k])).join(',')}"></g>`;
+      s += ledare(traff.ir + 4, yB - 70, traff.ir + 40, 192) + LT(traff.ir + 42, 186, 'infrarött', 'fig-vanster fig-ljus-skuggtext');
+      s += borjaHar(36, 186, 'fig-vanster') + steg(1, 50, 210, ['solljus genom', 'ett prisma'], 1);
+      s += steg(2, 230, 40, ['termometrar i blått,', 'gult och rött'], 1);
+      s += steg(3, 300, 100, ['utanför det röda', 'och i skuggan'], 1);
+      s += steg(4, 240, 268, ['högst: utanför det röda'], 1);
+      H = 290; nSteg = 4;
+      beskr = 'Herschels försök i fyra steg, sett från sidan. 1: solljus går genom ett prisma och bildar ett spektrum på ett bord. 2: termometrar läggs i det blå, gula och röda ljuset. 3: en termometer läggs strax utanför det röda, där inget ljus syns, och en kontrolltermometer i skuggan vid sidan av. ' +
+        '4: termometern utanför det röda visar högst temperatur, högre än kontrolltermometern. Där finns osynlig infraröd strålning. Färgerna är ritade i sina färger.';
+    } else if (lage === 'fluorescens') {
+      // IV D4: osynlig UV (kort våg, streckad) träffar en vit tröja; ämnena i tyget tar upp den och skickar ut synligt
+      // blått ljus med längre våglängd (12 mot 26), som ögat ser
+      const T = [216, 150];
+      s += `<g class="fig-fluor4-lampa"><rect x="18" y="34" width="54" height="22" rx="4"/><text x="45" y="51" class="fig-text fig-kast-text fig-mitt fig-fluor4-uv">UV</text></g>`;
+      s += vag4([76, 56], [T[0] - 40, T[1] - 36], 7, 12, 0, 'fig-fluor4-uvvag', 'data-roll="uv"');
+      s += `<path class="fig-fluor4-troja" data-troja="" d="M${T[0] - 34} ${T[1] - 44} L${T[0] - 12} ${T[1] - 52} Q${T[0]} ${T[1] - 44} ${T[0] + 12} ${T[1] - 52} L${T[0] + 34} ${T[1] - 44} L${T[0] + 52} ${T[1] - 22} L${T[0] + 38} ${T[1] - 12} L${T[0] + 30} ${T[1] - 20} L${T[0] + 30} ${T[1] + 50} L${T[0] - 30} ${T[1] + 50} L${T[0] - 30} ${T[1] - 20} L${T[0] - 38} ${T[1] - 12} L${T[0] - 52} ${T[1] - 22} Z"/>`;
+      [[-10, -8], [8, 6], [-6, 24], [14, 30], [2, -24]].forEach(([dx, dy]) => { s += `<circle class="fig-fluor4-amne" cx="${T[0] + dx}" cy="${T[1] + dy}" r="2.4"/>`; });
+      s += vag4([T[0] + 44, T[1] - 30], [356, 74], 7, 26, 0, 'fig-fluor4-blavag fig-spek-blatt', 'data-roll="blatt"') + ogaFig(380, 62, -1);
+      s += borjaHar(80, 186, 'fig-mitt') + steg(1, 80, 210, ['osynlig UV', '(kort våg)'], 1);
+      s += steg(2, T[0] + 20, 236, ['tyget tar upp UV'], 0);
+      s += steg(3, 330, 128, ['synligt blått', '(längre våg)'], 1);
+      s += steg(4, 340, 26, ['ögat ser', 'tröjan lysa'], -1);
+      H = 290; nSteg = 4;
+      beskr = 'Fluorescens i fyra steg. 1: osynlig ultraviolett strålning, ritad som en kort, streckad våg, träffar en vit tröja. 2: ämnen i tyget tar upp UV-strålningen. 3: tyget skickar ut synligt blått ljus, med längre våglängd. 4: ögat ser tröjan lysa.';
+    } else if (lage === 'rontgen') {
+      // IV D5: röntgenröret skickar strålning mot en hand; i mjuk vävnad går det mesta igenom, i benen stoppas mer;
+      // detektorn bakom mäter, och en dator gör om mätningen till en bild (två olika steg)
+      const yR = [64, 76, 88, 100, 112, 124, 136, 148, 160], xH = [168, 232], ben = [[92, 108], [124, 136]];
+      s += `<g class="fig-rontgen4-ror"><rect x="14" y="80" width="52" height="64" rx="8"/></g>` + LT(6, 172, 'röntgenrör', 'fig-vanster');
+      s += `<path class="fig-rontgen4-hand" d="M${xH[0]} 54 Q${xH[0] - 6} 112 ${xH[0]} 170 L${xH[1]} 170 Q${xH[1] + 6} 112 ${xH[1]} 54 Z"/>`;
+      ben.forEach(([a, b]) => { s += `<rect class="fig-rontgen4-ben" data-ben="" data-y1="${a}" data-y2="${b}" x="${xH[0] + 6}" y="${a}" width="${xH[1] - xH[0] - 12}" height="${b - a}" rx="5"/>`; });
+      const xD = 316;
+      s += `<rect class="fig-rontgen4-detektor" data-detektor="" x="${xD}" y="44" width="10" height="136"/>`;
+      yR.forEach(y => { const iBen = ben.some(([a, b]) => y > a - 1 && y < b + 1);
+        s += `<line class="fig-rontgen4-stral" data-roll="in" data-y="${y}" x1="66" y1="${y}" x2="${xH[0]}" y2="${y}"/>`;
+        if (!iBen) s += `<line class="fig-rontgen4-stral" data-roll="igenom" data-y="${y}" x1="${xH[0]}" y1="${y}" x2="${xD}" y2="${y}"/><polygon class="fig-rontgen4-spets" points="${xD},${y} ${xD - 8},${y - 3.5} ${xD - 8},${y + 3.5}"/>`;
+        else s += `<line class="fig-rontgen4-stopp" data-roll="stoppas" data-y="${y}" x1="${xH[0]}" y1="${y}" x2="${xH[0] + 14}" y2="${y}"/>`; });
+      // datorn och bilden (ben ljusa, mjuk vävnad mörk)
+      s += `<path class="fig-rontgen4-kabel" d="M${xD + 5} 180 Q${xD + 5} 184 380 184"/><rect class="fig-rontgen4-dator" data-dator="" x="378" y="172" width="30" height="22" rx="3"/>`;
+      s += `<rect class="fig-rontgen4-bild" data-bild="" x="352" y="44" width="80" height="112" rx="3"/><path class="fig-rontgen4-bildhand" d="M370 50 Q366 100 370 150 L414 150 Q418 100 414 50 Z"/>`;
+      ben.forEach(([a, b]) => { const k = 100 / 126; s += `<rect class="fig-rontgen4-bildben" data-bildben="" x="374" y="${f(50 + (a - 54) * k)}" width="36" height="${f((b - a) * k)}" rx="3"/>`; });
+      s += borjaHar(40, 22, 'fig-mitt') + steg(1, 40, 44, ['strålning'], 1);
+      s += steg(2, 120, 214, ['mjuk vävnad:', 'det mesta går igenom'], 0);
+      s += steg(3, 250, 22, ['benen stoppar mer'], 1);
+      s += steg(4, 300, 214, ['detektor'], -1);
+      s += steg(5, 424, 214, ['datorn gör', 'en bild'], -1);
+      H = 290; nSteg = 5;
+      beskr = 'En röntgenbild i fem steg. 1: ett röntgenrör skickar strålning mot en hand. 2: i den mjuka vävnaden går det mesta av strålningen igenom. 3: i benen stoppas mer av strålningen. 4: en detektor bakom handen mäter hur mycket strålning som har kommit igenom. ' +
+        '5: en dator gör om mätningen till en bild, där benen är ljusa och den mjuka vävnaden mörk.';
+    } else if (lage === 'jonisering-grans') {
+      // IV D6: samma axel som D1, förenklad; den ungefärliga gränsen (streckad) vid ca 100 nm, i den kortvågiga delen av UV
+      struktur = true;
+      const x0 = 20, x1 = 420, X = lg => x0 + (lg + 12) / 15 * (x1 - x0), AX = 122, hA = 14, xG = X(-7);
+      const omr = [['gamma', -12, -11], ['rontgen', -11, -8], ['uv', -8, Math.log10(380e-9)], ['synligt', Math.log10(380e-9), Math.log10(750e-9)], ['ir', Math.log10(750e-9), -3], ['mikro', -3, 0], ['radio', 0, 3]];
+      omr.forEach(([n, a, b], i) => { s += `<rect class="fig-em4-omrade fig-em4-ton${i % 2}" data-omrade="${n}" data-lg0="${f(a * 1000) / 1000}" data-lg1="${f(b * 1000) / 1000}" x="${f(X(a))}" y="${AX}" width="${f(X(b) - X(a))}" height="${hA}"/>`; });
+      for (let e = -12; e <= 3; e++) s += `<line class="fig-ljud-tick" data-exp="${e}" x1="${f(X(e))}" y1="${AX + hA}" x2="${f(X(e))}" y2="${AX + hA + 5}"/>`;
+      s += `<line class="fig-em4-grans" data-grans="" data-lg="-7" x1="${f(xG)}" y1="${AX - 66}" x2="${f(xG)}" y2="${AX + hA + 44}"/>` + LT(xG, AX - 74, 'ungefärlig gräns', 'fig-mitt fig-halo');
+      s += LT(x0, AX + hA + 30, 'kort våglängd', 'fig-vanster fig-ljus-skuggtext') + LT(x1, AX + hA + 30, 'lång våglängd', 'fig-hoger fig-ljus-skuggtext');
+      s += rader(8, AX + hA + 70, ['joniserande:', 'kortvågig UV,', 'röntgen, gamma'], 'fig-vanster') + rader(xG + 14, AX + hA + 70, ['icke-joniserande:', 'det mesta av UV, synligt ljus,', 'infrarött, mikrovågor, radiovågor'], 'fig-vanster');
+      H = AX + hA + 70 + 2 * LRAD + 14;
+      beskr = 'Samma spektrumaxel som i figuren över hela spektrumet, förenklad, med kort våglängd till vänster och lång till höger. En lodrät streckad linje i den kortvågiga delen av UV är märkt ungefärlig gräns. ' +
+        'Till vänster om den: joniserande strålning, kortvågig UV, röntgen och gamma. Till höger: icke-joniserande strålning, det mesta av UV, synligt ljus, infrarött, mikrovågor och radiovågor.';
+    } else if (lage === 'laser-vagor') {
+      // IV D7: vitt ljus (olika våglängd, riktning och fas), enfärgat ljus (samma våglängd, olika fas) och laserljus
+      // (samma våglängd, samma riktning, i takt)
+      struktur = true;
+      const panel = (x0, typ) => { let t = `<g class="fig-ljus-panel" data-panel="${typ}">`;
+        const V = typ === 'vitt' ? [[18, -12, 0, 62], [28, 6, 0.3, 92], [12, -8, 0.6, 140], [22, 10, 0.85, 160]] : typ === 'enfarg' ? [[20, 0, 0], [20, 0, 0.35], [20, 0, 0.6], [20, 0, 0.85]] : [[20, 0, 0], [20, 0, 0], [20, 0, 0], [20, 0, 0]];
+        V.forEach(([lam, v, fas, y0], i) => { const y = y0 || 56 + i * 34, a = [x0 + 12, y], L = 118, b = [a[0] + L * Math.cos(v * GR), a[1] + L * Math.sin(v * GR)];
+          t += vag4(a, b, 8, lam, fas, 'fig-vag4', `data-vag="${i}"`); });
+        return t + '</g>'; };
+      s += panel(0, 'vitt') + panel(147, 'enfarg') + panel(294, 'laser');
+      s += LT(73, 210, 'vitt ljus', 'fig-mitt fig-energi-ord') + LT(220, 210, 'enfärgat ljus', 'fig-mitt fig-energi-ord') + LT(367, 210, 'laserljus', 'fig-mitt fig-energi-ord');
+      s += `<line class="fig-ljud-skilje" x1="146" y1="30" x2="146" y2="190"/><line class="fig-ljud-skilje" x1="293" y1="30" x2="293" y2="190"/>`;
+      H = 222;
+      beskr = 'Tre sorters ljus som vågor sida vid sida. Vitt ljus: vågor med olika våglängd, åt olika håll och i otakt. Ljus av en färg: vågor med samma våglängd men i otakt. Laserljus: vågor med samma våglängd, åt samma håll och i takt.';
+    } else if (lage === 'dubbelspalt') {
+      // IV D8: sett uppifrån. Raka vågfronter (λ = 16) mot en skiva med två springor (avstånd 80); från varje springa sprids
+      // halvcirkelformade vågor. På skärmen ljusa band där vägskillnaden är hela våglängder och mörka där den är halva.
+      struktur = true;
+      const lam = 16, xS = 96, yc = 112, d = 80, xSk = 322, sp = [yc - d / 2, yc + d / 2];
+      for (let x = 14; x < xS - 2; x += lam) s += `<line class="fig-ljus-front" data-front="rak" x1="${x}" y1="${yc - 62}" x2="${x}" y2="${yc + 62}"/>`;
+      s += pil4([20, yc - 76], [80, yc - 76], 'fig-ljud-riktning');
+      s += `<path class="fig-dubbel4-skiva" d="M${xS} 20 L${xS} ${sp[0] - 3} M${xS} ${sp[0] + 3} L${xS} ${sp[1] - 3} M${xS} ${sp[1] + 3} L${xS} ${2 * yc - 20}"/>`;
+      sp.forEach((y, j) => { for (let r = lam; r < xSk - xS - 4; r += lam) { const p = []; for (let g = -88; g <= 88; g += 4) { const x = xS + r * Math.cos(g * GR), yy = y + r * Math.sin(g * GR); if (x < xSk - 2 && yy > 16 && yy < 2 * yc - 16) p.push(f(x) + ',' + f(yy)); }
+        if (p.length > 1) s += `<polyline class="fig-ljus-front fig-dubbel4-cirkel" data-springa="${j}" points="${p.join(' ')}"/>`; } });
+      // skärmens band: intensiteten cos²(π·Δ/λ), Δ = vägskillnaden från springorna
+      const I = y => { const D = Math.hypot(xSk - xS, y - sp[0]) - Math.hypot(xSk - xS, y - sp[1]); return Math.cos(Math.PI * D / lam) ** 2; };
+      s += `<rect class="fig-dubbel4-mork" x="${xSk}" y="20" width="14" height="${2 * yc - 40}"/>`;
+      for (let y = 20; y < 2 * yc - 20; y += 2) { const v = I(y + 1); s += `<rect class="fig-dubbel4-band" data-y="${y + 1}" data-i="${f(v * 100) / 100}" x="${xSk}" y="${y}" width="14" height="2.2" style="fill-opacity: ${f((0.1 + 0.9 * v) * 100) / 100}"/>`; }
+      s += `<rect class="fig-dubbel4-skarm" x="${xSk}" y="20" width="14" height="${2 * yc - 40}"/>`;
+      s += `<g data-dubbel="" data-springor="${sp.join(',')}" data-x="${xS}" data-skarm="${xSk}" data-lam="${lam}" data-mitt="${yc}"></g>`;
+      // ett ljust och ett mörkt band (räknade) med namn
+      const ljust = yc, mork = (() => { let y = yc; while (I(y) > 0.02) y++; return y; })();
+      s += ledare(xSk + 16, ljust, 344, 40) + rader(344, 30, ['ljusa band:', 'vågorna', 'förstärker', 'varandra'], 'fig-vanster');
+      s += ledare(xSk + 16, mork, 344, 150) + rader(344, 164, ['mörka band:', 'de tar ut', 'varandra'], 'fig-vanster');
+      s += LT(xS, 2 * yc + 10, 'två springor', 'fig-mitt');
+      H = 2 * yc + 22;
+      beskr = 'Youngs dubbelspaltförsök sett uppifrån. Ljus av en färg kommer från vänster, med raka vågfronter, mot en skiva med två smala springor. Från varje springa sprids halvcirkelformade vågor, som överlappar. ' +
+        'På skärmen till höger blir det ett mönster med flera ljusa och mörka band: ljusa band där vågorna förstärker varandra, mörka band där de tar ut varandra. Mitt på skärmen är bandet ljust.';
+    } else if (lage === 'fotoeffekt') {
+      // IV D9: rött ljus (många fotoner) mot en metallplatta: inga elektroner; UV-ljus (några få fotoner): elektroner
+      // flyger ut. Fotonerna som vågiga pilar, UV streckad i violett (osynligt).
+      struktur = true;
+      const foton = (a, b, farg, uv) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+        return vag4(a, [b[0] - u[0] * 8, b[1] - u[1] * 8], 4, uv ? 7 : 14, 0, `fig-foton4 fig-spek-${farg} ${uv ? 'fig-foton4-uv' : ''}`, `data-foton="${uv ? 'uv' : 'rott'}"`) +
+          `<polygon class="fig-spek-${farg}" points="${f(b[0])},${f(b[1])} ${f(b[0] - 9 * u[0] - 4 * u[1])},${f(b[1] - 9 * u[1] + 4 * u[0])} ${f(b[0] - 9 * u[0] + 4 * u[1])},${f(b[1] - 9 * u[1] - 4 * u[0])}"/>`; };
+      const panel = (x0, uv) => { let t = `<g class="fig-ljus-panel" data-panel="${uv ? 'uv' : 'rott'}"><rect class="fig-foton4-metall" x="${x0 + 20}" y="150" width="180" height="22"/>`;
+        const fx = uv ? [80, 140] : [34, 62, 90, 118, 146, 174];
+        fx.forEach((x, i) => { t += foton([x0 + x - 30, 40 + (i % 2) * 14], [x0 + x, 146], uv ? 'violett' : 'rott', uv); });
+        if (uv) [[86, -60], [146, -40]].forEach(([x, v]) => { const a = [x0 + x + 6, 146], e = [a[0] + 46 * Math.cos(v * GR), a[1] + 46 * Math.sin(v * GR)];
+          t += `<g class="fig-foton4-elektron" data-elektron=""><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(e[0])}" y2="${f(e[1])}"/><circle cx="${f(e[0])}" cy="${f(e[1])}" r="5"/></g>`; });
+        return t + '</g>'; };
+      s += panel(0, false) + panel(220, true) + `<line class="fig-ljud-skilje" x1="220" y1="20" x2="220" y2="254"/>`;
+      s += LT(110, 204, 'rött ljus:', 'fig-mitt fig-energi-ord') + LT(110, 230, 'för lite energi per foton', 'fig-mitt') + LT(330, 204, 'UV-ljus:', 'fig-mitt fig-energi-ord') + rader(330, 230, ['tillräckligt med', 'energi per foton'], 'fig-mitt');
+      s += LT(330, 34, 'elektroner', 'fig-vanster fig-ljus-skuggtext').replace('x="330"', 'x="356"');
+      H = 266;
+      beskr = 'Den fotoelektriska effekten, sida vid sida. Till vänster träffar många fotoner av rött ljus en metallplatta, men inga elektroner lossnar: varje foton har för lite energi. Till höger träffar några få fotoner av UV-ljus samma platta, och elektroner flyger ut: varje foton har tillräckligt med energi.';
+    // </IV-LAGEN>
     } else fel('ljus: okänt läge ”' + lage + '”');
     return { svg: ljudSvg(B, H, s, 'ljus', lage, nSteg, struktur), beskrivning: d.beskrivning || beskr };
   });

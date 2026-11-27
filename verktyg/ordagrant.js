@@ -247,7 +247,11 @@ for (const [TX, KF, MP, SM = 'fall_kast_och_balans'] of [['II A', 'IV-A-Resulter
                             ['Kap 2 III A', 'Kap2-III-A-Ljus-och-seende-alla-nivaer-v2.md', 'ljus-och-seende', 'ljud_och_ljus/ljusets_vag'],
                             ['Kap 2 III B', 'Kap2-III-B-Reflektion-och-speglar-alla-nivaer-v2.md', 'reflektion-och-speglar', 'ljud_och_ljus/ljusets_vag'],
                             ['Kap 2 III C', 'Kap2-III-C-Ljuset-bryts-alla-nivaer-v2.md', 'ljuset-bryts', 'ljud_och_ljus/ljusets_vag'],
-                            ['Kap 2 III D', 'Kap2-III-D-Linser-och-bilder-alla-nivaer-v2.md', 'linser-och-bilder', 'ljud_och_ljus/ljusets_vag']]) {
+                            ['Kap 2 III D', 'Kap2-III-D-Linser-och-bilder-alla-nivaer-v2.md', 'linser-och-bilder', 'ljud_och_ljus/ljusets_vag'],
+                            ['Kap 2 IV A', 'Kap2-IV-A-Ogat-och-synen-alla-nivaer-v2.md', 'ogat-och-synen', 'ljud_och_ljus/ljus_vi_ser_och_inte_ser'],
+                            ['Kap 2 IV B', 'Kap2-IV-B-Optiska-instrument-alla-nivaer-v2.md', 'optiska-instrument', 'ljud_och_ljus/ljus_vi_ser_och_inte_ser'],
+                            ['Kap 2 IV C', 'Kap2-IV-C-Farger-alla-nivaer-v3.md', 'farger', 'ljud_och_ljus/ljus_vi_ser_och_inte_ser'],
+                            ['Kap 2 IV D', 'Kap2-IV-D-Elektromagnetiska-spektrumet-alla-nivaer-v3.md', 'elektromagnetiska-spektrumet', 'ljud_och_ljus/ljus_vi_ser_och_inte_ser']]) {
   // (VI, arbetsorder 30) "Det här repeterar du:" är en liten rubrik, och ett begrepp med stor bokstav har fått sin
   // grundform (*Tinnitus|tinnitus*, *Hörselnerven|hörselnerv*): på båda sidor läses *Ord|grundform* som *Ord* när Ord
   // börjar med stor bokstav – det enda tillägget, och bara i VI
@@ -338,5 +342,5 @@ console.log(fel ? `\nFEL: ${fel}` : '\nAlla tolv böckerna ordagrant mot källor
   '\nKraft och rörelse III C (Mekanisk energi), tre nivåer, likadant (arbetsorder 29), med Ep och Ek skrivna med index.' +
   '\nKraft och rörelse III D (Maskiner och effekt), tre nivåer, likadant (arbetsorder 29).' +
   '\nKraft och rörelse VI A (Ljud) och VI B (Ljus), tre nivåer var, likadant (arbetsorder 30), med "Det här repeterar du" som liten rubrik och grundformen till begrepp med stor bokstav.' +
-  '\nLjud och ljus I A–D (Vad ljud är), tre nivåer var, likadant (arbetsorder 33), mot kallor/kap2/, med grundformen till begrepp med stor bokstav.');
+  '\nLjud och ljus I A–D (Vad ljud är), tre nivåer var, likadant (arbetsorder 33), mot kallor/kap2/, med grundformen till begrepp med stor bokstav; II A–D (34), III A–D (38) och IV A–D (40) likadant.');
 process.exitCode = fel ? 1 : 0;

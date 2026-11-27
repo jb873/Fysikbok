@@ -92,7 +92,10 @@ Bok.niva('fordjupning', {
           { text: 'Ljuset bryts: 1. Brytningsindex', href: '../../ljud_och_ljus/ljusets_vag/index.html?niva=fordjupning#ljuset-bryts/brytningsindex' },
           { text: 'Ljuset bryts: 2. Diamanten', href: '../../ljud_och_ljus/ljusets_vag/index.html?niva=fordjupning#ljuset-bryts/diamanten' },
           { text: 'Linser och bilder: 1. Dioptri', href: '../../ljud_och_ljus/ljusets_vag/index.html?niva=fordjupning#linser-och-bilder/dioptri' },
-          { text: 'Linser och bilder: 2. Linsformeln', href: '../../ljud_och_ljus/ljusets_vag/index.html?niva=fordjupning#linser-och-bilder/linsformeln' }
+          { text: 'Ögat och synen: 1. Ögats delar', href: '../../ljud_och_ljus/ljus_vi_ser_och_inte_ser/index.html?niva=standard#ogat-och-synen/ogats-delar' },
+          { text: 'Optiska instrument: 1. Att se det lilla', href: '../../ljud_och_ljus/ljus_vi_ser_och_inte_ser/index.html?niva=standard#optiska-instrument/att-se-smatt' },
+          { text: 'Färger: 1. Vitt ljus', href: '../../ljud_och_ljus/ljus_vi_ser_och_inte_ser/index.html?niva=standard#farger/vitt-ljus' },
+          { text: 'Det elektromagnetiska spektrumet: 1. Ett stort spektrum', href: '../../ljud_och_ljus/ljus_vi_ser_och_inte_ser/index.html?niva=standard#elektromagnetiska-spektrumet/ett-stort-spektrum' }
         ] }
       ]
     }

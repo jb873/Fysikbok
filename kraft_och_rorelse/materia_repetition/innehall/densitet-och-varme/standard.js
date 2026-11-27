@@ -18,7 +18,7 @@ Bok.niva('standard', {
         {
           titel: 'Repetition: Densitet och värme',
           block: [
-            { typ: 'text', text: 'Det här är en repetition. Du bygger vidare på partikelmodellen från text A: materia består av partiklar som rör sig snabbare ju varmare det är.' },
+            { typ: 'text', text: 'Det här är en repetition. Du bygger vidare på partikelmodellen från text C: materia består av partiklar som rör sig snabbare ju varmare det är.' },
             { typ: 'rubrik', text: 'Det här repeterar du' },
             { typ: 'punkter', punkter: [
               '*Densitet* – varför något flyter eller sjunker',
@@ -87,7 +87,7 @@ Bok.niva('standard', {
         {
           titel: 'Temperatur och värme är inte samma sak',
           block: [
-            { typ: 'text', text: 'Temperaturen anger hur varmt eller kallt något är och mäts oftast i grader Celsius (°C). Som du läste i text A hänger temperaturen ihop med partiklarnas genomsnittliga rörelseenergi. *Värme* är däremot energi som flödar från något med högre temperatur till något med lägre temperatur, och den mäts i joule (J). Flödet fortsätter tills föremålen har samma temperatur, om inget annat påverkar dem.' },
+            { typ: 'text', text: 'Temperaturen anger hur varmt eller kallt något är och mäts oftast i grader Celsius (°C). Som du läste i text C hänger temperaturen ihop med partiklarnas genomsnittliga rörelseenergi. *Värme* är däremot energi som flödar från något med högre temperatur till något med lägre temperatur, och den mäts i joule (J). Flödet fortsätter tills föremålen har samma temperatur, om inget annat påverkar dem.' },
             { typ: 'figur', namn: 'varmeflode', foremal: [ { namn: 'varm', temp: 80 }, { namn: 'kall', temp: 20 } ] }
           ]
         },

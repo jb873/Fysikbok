@@ -864,9 +864,16 @@ circle.fig-energi-fore { fill: none; stroke: var(--dampad); stroke-width: 1.4; s
 .fig-ljus-vitt-kant { stroke: var(--black); stroke-width: 5.5; stroke-linecap: round; }
 .fig-ljus-vitt { stroke: #fffdf6; stroke-width: 3; stroke-linecap: round; }
 .fig-ljus-farg { stroke-width: 2.2; stroke-linecap: round; }
-.fig-farg-rott { stroke: #c62828; fill: #c62828; } .fig-farg-orange { stroke: #ef6c00; } .fig-farg-gult { stroke: #e0b000; }
-.fig-farg-gront { stroke: #2e7d32; fill: #2e7d32; } .fig-farg-blatt { stroke: #1565c0; } .fig-farg-violett { stroke: #6a1b9a; }
-.fig-farg-text-rott { fill: #c62828; font-weight: 600; } .fig-farg-text-violett { fill: #6a1b9a; font-weight: 600; }
+/* <SPEKTRUM arbetsorder 40> */
+/* Spektralfärgerna (Joachim 2026-11-26, arbetsorder 40): samma färgskala i hela kapitlet. Strålar, band och
+   ljuskäglor som visar vilken färg ljuset har ritas med dem; strålar som visar vägen ljuset tar är alltid #c2410c.
+   Magenta är ingen spektralfärg men behövs i färgblandningen (IV C6, C7). */
+:root { --spektrum-violett: #6a1b9a; --spektrum-blatt: #1565c0; --spektrum-cyan: #00a5b5; --spektrum-gront: #2e7d32;
+  --spektrum-gult: #e0b000; --spektrum-orange: #ef6c00; --spektrum-rott: #c62828; --spektrum-magenta: #c2187a; }
+.fig-farg-rott { stroke: var(--spektrum-rott); fill: var(--spektrum-rott); } .fig-farg-orange { stroke: var(--spektrum-orange); } .fig-farg-gult { stroke: var(--spektrum-gult); }
+.fig-farg-gront { stroke: var(--spektrum-gront); fill: var(--spektrum-gront); } .fig-farg-blatt { stroke: var(--spektrum-blatt); } .fig-farg-violett { stroke: var(--spektrum-violett); }
+.fig-farg-text-rott { fill: var(--spektrum-rott); font-weight: 600; } .fig-farg-text-violett { fill: var(--spektrum-violett); font-weight: 600; }
+/* </SPEKTRUM> */
 .fig-ljus-apple { fill: #c62828; stroke: #8e1c1c; stroke-width: 1.4; }
 .fig-ljus-blad { fill: #5f8f4a; }
 .fig-ljus-band { fill: #d9d4c7; stroke: var(--black); stroke-width: 1; }
@@ -952,6 +959,117 @@ circle.fig-energi-fore { fill: none; stroke: var(--dampad); stroke-width: 1.4; s
 .fig-ljus-papper3 { fill: #fffdf6; stroke: var(--dampad); stroke-width: 1; }
 .fig-ljus-fliten { font-size: 16px; }
 /* </III-CSS> */
+/* <IV-CSS arbetsorder 40> */
+/* Kapitel 2 avsnitt IV Ljus vi ser och ljus vi inte ser (arbetsorder 40): strålar som visar vägen #c2410c som förut;
+   strålar, band och ljuskäglor som visar vilken färg ljuset har i spektralfärgerna (--spektrum-*, se ovan), vitt ljus
+   som en vit stråle med tunn grå kant. Ögat som i III, glas och linser ljust blågrå, staplar neutrala. Guld används inte. */
+.fig-spek { stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.fig-spek-violett { stroke: var(--spektrum-violett); fill: var(--spektrum-violett); }
+.fig-spek-blatt { stroke: var(--spektrum-blatt); fill: var(--spektrum-blatt); }
+.fig-spek-cyan { stroke: var(--spektrum-cyan); fill: var(--spektrum-cyan); }
+.fig-spek-gront { stroke: var(--spektrum-gront); fill: var(--spektrum-gront); }
+.fig-spek-gult { stroke: var(--spektrum-gult); fill: var(--spektrum-gult); }
+.fig-spek-orange { stroke: var(--spektrum-orange); fill: var(--spektrum-orange); }
+.fig-spek-rott { stroke: var(--spektrum-rott); fill: var(--spektrum-rott); }
+line.fig-spek, polyline.fig-spek, path.fig-spek { fill: none; }
+.fig-spek-text-violett { fill: var(--spektrum-violett); font-weight: 600; } .fig-spek-text-blatt { fill: var(--spektrum-blatt); font-weight: 600; }
+.fig-spek-text-gront { fill: var(--spektrum-gront); font-weight: 600; } .fig-spek-text-rott { fill: var(--spektrum-rott); font-weight: 600; }
+.fig-spek-vitt-kant { stroke: #8a8273; stroke-width: 5.5; stroke-linecap: round; }
+.fig-spek-vitt-inne { stroke: #fffdf6; stroke-width: 3.2; stroke-linecap: round; }
+.fig-spek-vitt-spets { fill: #fffdf6; stroke: #8a8273; stroke-width: 1; }
+.fig-spek-band { stroke: none; }
+.fig-tapp4 { fill: none; stroke-width: 2.6; stroke-linejoin: round; }
+.fig-vag4 { fill: none; stroke: var(--black); stroke-width: 1.8; stroke-linejoin: round; }
+.fig-oga4-hornhinna { fill: rgba(150, 190, 205, .3); stroke: #5d7f88; stroke-width: 2.2; }
+.fig-oga4-muskel { fill: #c98a7a; stroke: #8e4f42; stroke-width: 1.1; }
+.fig-oga4-trad { fill: none; stroke: #8e4f42; stroke-width: 1.1; }
+.fig-oga4-nerv { fill: #e8cf9e; stroke: #b08a4e; stroke-width: 1.3; }
+.fig-oga4-gul { fill: #e0b53e; stroke: #8a6a1e; stroke-width: 1; }
+.fig-oga4-blind { fill: #fffdf6; stroke: #8a6a1e; stroke-width: 1.2; }
+.fig-oga4-ledpunkt { fill: var(--dampad); }
+.fig-oga4-signal { fill: none; stroke: #b3261e; stroke-width: 2; stroke-linejoin: round; }
+.fig-oga4-signalpil line { stroke: #b3261e; stroke-width: 1.8; } .fig-oga4-signalpil polygon { fill: #b3261e; }
+.fig-oga4-vita { fill: #fffdf6; stroke: var(--black); stroke-width: 1.6; }
+.fig-oga4-iris { fill: #4a6b8a; stroke: #2f4a63; stroke-width: 1.2; }
+.fig-oga4-pupill { fill: #15171b; }
+.fig-oga4-vitt { fill: #ffffff; stroke: var(--linje); stroke-width: 1; }
+.fig-oga4-kryss line { stroke: #15171b; stroke-width: 3.2; stroke-linecap: round; }
+.fig-oga4-prick { fill: #15171b; }
+.fig-oga4-luftficka { fill: #fbf7ec; }
+.fig-oga4-glasogon { stroke: #5d7f88; stroke-width: 3; }
+.fig-oga4-penna polygon { fill: #d49a1c; stroke: #8a6a1e; stroke-width: 1.2; } .fig-oga4-penna circle { fill: #3a3631; }
+.fig-oga4-bildpunkt { fill: #3a3631; }
+.fig-term4-ror { fill: #fffdf6; stroke: var(--black); stroke-width: 1.1; }
+.fig-term4-vatska { fill: #b3261e; }
+.fig-term4-kula { fill: #b3261e; stroke: var(--black); stroke-width: 1.1; }
+.fig-lupp4-frimarke { fill: #c98a7a; stroke: #6b3d33; stroke-width: 1.2; }
+.fig-mikro4-ror, .fig-tele4-ror { fill: none; stroke: #8a8273; stroke-width: 3; stroke-linecap: round; }
+.fig-mikro4-preparat { fill: rgba(150, 190, 205, .5); stroke: #5d7f88; stroke-width: 1; }
+.fig-kikare4-bild { stroke: #6b5b4a; stroke-width: 3; stroke-linecap: round; }
+.fig-ljus-strale.fig-ljus-knippe2 { stroke-dasharray: none; opacity: .75; }
+.fig-prisma4-reflex { fill: var(--black); }
+.fig-kamera4-hus { fill: #ece6d6; stroke: var(--black); stroke-width: 1.6; }
+.fig-kamera4-sensor { fill: #3a3631; }
+.fig-kamera4-slutare { stroke: #8a8273; stroke-width: 4; stroke-linecap: round; }
+.fig-kamera4-blandare { stroke: #3a3631; stroke-width: 4; stroke-linecap: round; }
+.fig-oppn4-manniska { fill: none; stroke: #5d6770; stroke-width: 1.4; stroke-dasharray: 5 4; }
+.fig-skarm4 { stroke: #8a8273; stroke-width: 6; stroke-linecap: round; }
+.fig-regn4-mot { stroke: var(--dampad); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.fig-regn4-droppe { fill: rgba(150, 190, 205, .55); stroke: #5d7f88; stroke-width: 1; }
+.fig-regn4-stor { fill: rgba(150, 190, 205, .3); stroke: #5d7f88; stroke-width: 1.6; }
+.fig-regn4-lupp { stroke: var(--dampad); stroke-width: 1; stroke-dasharray: 2 3; }
+.fig-regn4-vinkel { fill: none; stroke-width: 1.6; }
+.fig-lupp4-vinkel { fill: none; stroke: var(--black); stroke-width: 1.3; }
+.fig-farg4-rodyta { fill: var(--spektrum-rott); stroke: #6b1b1b; stroke-width: 1.2; }
+.fig-farg4-svartyta { fill: #1d2026; stroke: #000; stroke-width: 1.2; }
+.fig-farg4-filter { fill: var(--spektrum-rott); opacity: .55; stroke: #6b1b1b; stroke-width: 1.2; }
+.fig-farg4-svart-bg { fill: #15171b; }
+.fig-farg4-vit-bg { fill: #ffffff; stroke: var(--linje); stroke-width: 1; }
+.fig-farg4-svartlinje { fill: #15171b; }
+.fig-bl4-rott { fill: var(--spektrum-rott); } .fig-bl4-gront { fill: var(--spektrum-gront); } .fig-bl4-blatt { fill: var(--spektrum-blatt); }
+.fig-bl4-cyan { fill: var(--spektrum-cyan); } .fig-bl4-magenta { fill: var(--spektrum-magenta); } .fig-bl4-gult { fill: var(--spektrum-gult); }
+.fig-bl4-vitt { fill: #ffffff; } .fig-bl4-svart { fill: #1d2026; }
+.fig-farg4-vagg { fill: #ffffff; stroke: var(--black); stroke-width: 1.2; }
+.fig-spek.fig-farg4-tunn { stroke-width: 1.3; opacity: .8; }
+.fig-farg4-lampa { stroke: var(--black); stroke-width: 1.2; }
+.fig-farg4-hand { fill: #e8c7a6; stroke: #8a5a3a; stroke-width: 1.3; }
+.fig-farg4-luft { fill: rgba(120, 170, 220, .28); }
+.fig-farg4-jord { fill: #a9b78a; stroke: #6f7d52; stroke-width: 1.2; }
+.fig-farg4-sol { fill: #f6e3a2; stroke: #c9a24a; stroke-width: 1.3; }
+.figur-bild svg[data-ljus="em-spektrum"] { max-height: calc(var(--sh) * .48); }   /* IV D1: undantag, upp till 50 % (Joachim 2026-11-26, som II D1) */
+.fig-em4-pil line { stroke: var(--black); stroke-width: 1.8; } .fig-em4-pil polygon { fill: var(--black); }
+.fig-em4-omrade { stroke: #fffdf6; stroke-width: 1; }
+.fig-em4-ton0 { fill: #b9b4a8; } .fig-em4-ton1 { fill: #d6d1c4; }
+.fig-em4-kant { stroke: var(--dampad); stroke-width: 1; stroke-dasharray: 2 3; }
+.fig-em4-grans { stroke: var(--black); stroke-width: 2; stroke-dasharray: 6 4; }
+.fig-em4-energi { fill: rgba(93, 103, 112, .38); stroke: #5d6770; stroke-width: 1.2; }
+.fig-herschel4-skarm { stroke: #3a3631; stroke-width: 4; }
+.fig-herschel4-ir { stroke: #8a8273; stroke-width: 1.6; stroke-dasharray: 4 4; fill: none; }
+.fig-herschel4-skugga { fill: rgba(27, 42, 54, .16); }
+.fig-fluor4-lampa rect { fill: #3a3631; } .fig-fluor4-uv { fill: #fffdf6; font-weight: 600; }
+.fig-fluor4-uvvag { fill: none; stroke: var(--spektrum-violett); stroke-width: 2; stroke-dasharray: 5 4; }
+.fig-fluor4-blavag { fill: none; stroke-width: 2.4; }
+.fig-fluor4-troja { fill: #ffffff; stroke: var(--black); stroke-width: 1.6; stroke-linejoin: round; }
+.fig-fluor4-amne { fill: var(--spektrum-blatt); opacity: .7; }
+.fig-rontgen4-ror rect { fill: #5b5f66; stroke: var(--black); stroke-width: 1.2; }
+.fig-rontgen4-hand { fill: #e8c7a6; stroke: #8a5a3a; stroke-width: 1.4; }
+.fig-rontgen4-ben { fill: #f4ecd8; stroke: #8a8273; stroke-width: 1.2; }
+.fig-rontgen4-detektor { fill: #5d6770; }
+.fig-rontgen4-stral { stroke: #5d6770; stroke-width: 1.4; } .fig-rontgen4-spets { fill: #5d6770; }
+.fig-rontgen4-stopp { stroke: #5d6770; stroke-width: 1.4; stroke-dasharray: 2 2; }
+.fig-rontgen4-kabel { fill: none; stroke: #3a3631; stroke-width: 1.6; }
+.fig-rontgen4-dator { fill: #5b5f66; stroke: var(--black); stroke-width: 1; }
+.fig-rontgen4-bild { fill: #1d2026; } .fig-rontgen4-bildhand { fill: #4b4f55; } .fig-rontgen4-bildben { fill: #f4f1ea; }
+.fig-dubbel4-skiva { fill: none; stroke: var(--black); stroke-width: 4; }
+.fig-ljus-front.fig-dubbel4-cirkel { stroke-width: 1.2; opacity: .7; }
+.fig-dubbel4-band { fill: #fff6d0; }
+.fig-dubbel4-skarm { fill: none; stroke: var(--black); stroke-width: 1.2; }
+.fig-foton4 { fill: none; stroke-width: 2.2; }
+.fig-foton4.fig-foton4-uv { stroke-dasharray: 4 3; }
+.fig-foton4-metall { fill: #9aa3ab; stroke: #5d6770; stroke-width: 1.3; }
+.fig-foton4-elektron line { stroke: var(--black); stroke-width: 1.4; } .fig-foton4-elektron circle { fill: #4a6b8a; stroke: var(--black); stroke-width: 1; }
+.fig-dubbel4-mork { fill: #1d2026; }
+/* </IV-CSS> */
 .fig-ljud-bil { fill: #f4ecd6; stroke: var(--black); stroke-width: 1.4; }
 .fig-ljud-bil-fonster { fill: #9fb8c8; }
 .fig-ljud-blixt { fill: #1565c0; }

@@ -57,7 +57,13 @@ const TABELL = [
   { fil: 'kraft_och_rorelse/ljud_och_ljus_repetition/innehall/ljus/fordjupning.js', text: 'VI B Ljus', avsnitt: [],
     sida: { mapp: 'ljud_och_ljus/ljusets_vag', niva: 'fordjupning', inledning: 'Läs mer i kapitel 2 Ljud och ljus:',
       lankar: [['ljus-och-seende', 'ljusar'], ['ljus-och-seende', 'formorkelser'], ['reflektion-och-speglar', 'horn-och-manen'],
-               ['ljuset-bryts', 'brytningsindex'], ['ljuset-bryts', 'diamanten'], ['linser-och-bilder', 'dioptri'], ['linser-och-bilder', 'linsformeln']] } },
+               ['ljuset-bryts', 'brytningsindex'], ['ljuset-bryts', 'diamanten'], ['linser-och-bilder', 'dioptri'],
+               // (arbetsorder 40) och till avsnitt IV, en länk per text, till Standard där innehållet står: ögat och synfel (IV A),
+               // lupp, mikroskop, kikare och kamera (IV B), färger och prisma (IV C), spektrumet, IR, UV och röntgen (IV D). Rutan
+               // delas aldrig och ska rymmas på en sida i 1366 × 633: högst tio länkar, därför också utan Linsformeln (III D, som
+               // VI B inte tar upp; Dioptri länkar dit)
+               ['ogat-och-synen', 'ogats-delar', 'ljud_och_ljus/ljus_vi_ser_och_inte_ser', 'standard'], ['optiska-instrument', 'att-se-smatt', 'ljud_och_ljus/ljus_vi_ser_och_inte_ser', 'standard'],
+               ['farger', 'vitt-ljus', 'ljud_och_ljus/ljus_vi_ser_och_inte_ser', 'standard'], ['elektromagnetiska-spektrumet', 'ett-stort-spektrum', 'ljud_och_ljus/ljus_vi_ser_och_inte_ser', 'standard']] } },
   // Kapitel 2 Ljud och ljus, avsnitt I (arbetsorder 33): inga rutor än (ordern)
   { fil: 'ljud_och_ljus/vad_ljud_ar/innehall/ljud-ar-vibrationer/fordjupning.js', text: 'Kap 2 I A Ljud är vibrationer', avsnitt: [] },
   { fil: 'ljud_och_ljus/vad_ljud_ar/innehall/ljudvagen/fordjupning.js', text: 'Kap 2 I B Ljudvågen', avsnitt: [] },
@@ -72,7 +78,12 @@ const TABELL = [
   { fil: 'ljud_och_ljus/ljusets_vag/innehall/ljus-och-seende/fordjupning.js', text: 'Kap 2 III A Ljus och seende', avsnitt: [] },
   { fil: 'ljud_och_ljus/ljusets_vag/innehall/reflektion-och-speglar/fordjupning.js', text: 'Kap 2 III B Reflektion och speglar', avsnitt: [] },
   { fil: 'ljud_och_ljus/ljusets_vag/innehall/ljuset-bryts/fordjupning.js', text: 'Kap 2 III C Ljuset bryts', avsnitt: [] },
-  { fil: 'ljud_och_ljus/ljusets_vag/innehall/linser-och-bilder/fordjupning.js', text: 'Kap 2 III D Linser och bilder', avsnitt: [] }
+  { fil: 'ljud_och_ljus/ljusets_vag/innehall/linser-och-bilder/fordjupning.js', text: 'Kap 2 III D Linser och bilder', avsnitt: [] },
+  // Kapitel 2, avsnitt IV (arbetsorder 40): inga rutor än (ordern)
+  { fil: 'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/ogat-och-synen/fordjupning.js', text: 'Kap 2 IV A Ögat och synen', avsnitt: [] },
+  { fil: 'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/optiska-instrument/fordjupning.js', text: 'Kap 2 IV B Optiska instrument', avsnitt: [] },
+  { fil: 'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/farger/fordjupning.js', text: 'Kap 2 IV C Färger', avsnitt: [] },
+  { fil: 'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/elektromagnetiska-spektrumet/fordjupning.js', text: 'Kap 2 IV D Det elektromagnetiska spektrumet', avsnitt: [] }
 ];
 function lasBok(fil) {
   let data; const B = global.Bok; global.Bok = { niva: (n, d) => { data = d; } };
@@ -91,15 +102,16 @@ function avsnittsnamn() {
 function sidlankar(rad) {
   const S = rad.sida, fran = rad.fil.split('/').slice(0, -3).join('/');
   // en länk är [text, avsnitt] på sida.mapp, eller [text, avsnitt, mapp] på en annan sida (arbetsorder 34: VI A länkar
-  // till både avsnitt I och avsnitt II i kapitel 2)
-  return S.lankar.map(([t, a, m]) => {
-    const mapp = m || S.mapp;
+  // till både avsnitt I och avsnitt II i kapitel 2), eller [text, avsnitt, mapp, nivå] på en annan nivå än sida.niva
+  // (arbetsorder 40: VI B länkar till Fördjupningen i avsnitt III och till Standard i avsnitt IV)
+  return S.lankar.map(([t, a, m, nv]) => {
+    const mapp = m || S.mapp, niva = nv || S.niva;
     let dk; const B = global.Bok; global.Bok = { delkapitel: d => { dk = d; } };
     try { eval(fs.readFileSync(path.join(ROT, mapp, 'delkapitel.js'), 'utf8')); } finally { global.Bok = B; }
     const tx = dk.texter.find(x => x.id === t); if (!tx) throw new Error(`${rad.text}: texten ”${t}” finns inte på ${mapp}`);
-    let n = 0; const av = lasBok(`${mapp}/innehall/${t}/${S.niva}.js`).avsnitt.map(x => ({ id: x.id, nr: x.numrerad !== false ? ++n : null, titel: x.titel })).find(x => x.id === a);
-    if (!av || !av.nr) throw new Error(`${rad.text}: avsnittet ”${a}” finns inte (numrerat) i ${tx.titel}, ${S.niva}`);
-    return { text: `${tx.titel}: ${av.nr}. ${av.titel}`, href: `${path.posix.relative(fran, mapp)}/index.html?niva=${S.niva}#${t}/${a}` };
+    let n = 0; const av = lasBok(`${mapp}/innehall/${t}/${niva}.js`).avsnitt.map(x => ({ id: x.id, nr: x.numrerad !== false ? ++n : null, titel: x.titel })).find(x => x.id === a);
+    if (!av || !av.nr) throw new Error(`${rad.text}: avsnittet ”${a}” finns inte (numrerat) i ${tx.titel}, ${niva}`);
+    return { text: `${tx.titel}: ${av.nr}. ${av.titel}`, href: `${path.posix.relative(fran, mapp)}/index.html?niva=${niva}#${t}/${a}` };
   });
 }
 // Blocket för en fil i tabellen (fil: sökväg från repots rot, med / )

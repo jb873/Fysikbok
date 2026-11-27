@@ -135,7 +135,8 @@ function delkapitel() {
  * prov (--negativ): felen i STROM_FEL läggs in ett i taget i en kopia i minnet, och kontrollen ska ge rött för just det. */
 const STROM_MAPPAR = ['kraft_och_rorelse/tryck_arbete_och_maskiner/innehall', 'kraft_och_rorelse/ljud_och_ljus_repetition/innehall',
   'ljud_och_ljus/vad_ljud_ar/innehall', 'ljud_och_ljus/ljud_omkring_oss/innehall',   // kapitel 2, avsnitt I (arbetsorder 33) och II (34)
-  'ljud_och_ljus/ljusets_vag/innehall'];   // och III (arbetsorder 38)
+  'ljud_och_ljus/ljusets_vag/innehall',   // och III (arbetsorder 38)
+  'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall'];   // och IV (arbetsorder 40)
 const STROM_KALLOR = { 'kraft_och_rorelse/ljud_och_ljus_repetition/innehall/ljud': 'VI-A-Repetition-Ljud-alla-nivaer-v4.md',
   'kraft_och_rorelse/ljud_och_ljus_repetition/innehall/ljus': 'VI-B-Repetition-Ljus-alla-nivaer-v3.md',
   // kapitel 2 (arbetsorder 33): källorna i kallor/kap2/
@@ -151,9 +152,14 @@ const STROM_KALLOR = { 'kraft_och_rorelse/ljud_och_ljus_repetition/innehall/ljud
   'ljud_och_ljus/ljusets_vag/innehall/ljus-och-seende': 'kap2/Kap2-III-A-Ljus-och-seende-alla-nivaer-v2.md',
   'ljud_och_ljus/ljusets_vag/innehall/reflektion-och-speglar': 'kap2/Kap2-III-B-Reflektion-och-speglar-alla-nivaer-v2.md',
   'ljud_och_ljus/ljusets_vag/innehall/ljuset-bryts': 'kap2/Kap2-III-C-Ljuset-bryts-alla-nivaer-v2.md',
-  'ljud_och_ljus/ljusets_vag/innehall/linser-och-bilder': 'kap2/Kap2-III-D-Linser-och-bilder-alla-nivaer-v2.md' };
+  'ljud_och_ljus/ljusets_vag/innehall/linser-och-bilder': 'kap2/Kap2-III-D-Linser-och-bilder-alla-nivaer-v2.md',
+  // avsnitt IV (arbetsorder 40)
+  'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/ogat-och-synen': 'kap2/Kap2-IV-A-Ogat-och-synen-alla-nivaer-v2.md',
+  'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/optiska-instrument': 'kap2/Kap2-IV-B-Optiska-instrument-alla-nivaer-v2.md',
+  'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/farger': 'kap2/Kap2-IV-C-Farger-alla-nivaer-v3.md',
+  'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/elektromagnetiska-spektrumet': 'kap2/Kap2-IV-D-Elektromagnetiska-spektrumet-alla-nivaer-v3.md' };
 const VI_IN = 'kraft_och_rorelse/ljud_och_ljus_repetition/innehall/', K2_IN = 'ljud_och_ljus/vad_ljud_ar/innehall/', K2_II_IN = 'ljud_och_ljus/ljud_omkring_oss/innehall/',
-  K2_III_IN = 'ljud_och_ljus/ljusets_vag/innehall/';
+  K2_III_IN = 'ljud_och_ljus/ljusets_vag/innehall/', K2_IV_IN = 'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/';
 const STROM_FEL = [
   { namn: 'saknad grundform (VI)', fil: VI_IN + 'ljud/standard.js', fran: '*Tinnitus|tinnitus*', till: '*Tinnitus*', regel: /grundform/ },
   { namn: 'skiljetecken innanför markering (VI)', fil: VI_IN + 'ljud/standard.js', fran: 'kallas *eko*.', till: 'kallas *eko.*', regel: /skiljetecken/ },
@@ -173,7 +179,12 @@ const STROM_FEL = [
   { namn: 'saknad grundform (kap 2 III)', fil: K2_III_IN + 'reflektion-och-speglar/standard.js', fran: '*Reflektionslagen|reflektionslagen*', till: '*Reflektionslagen*', regel: /grundform/ },
   { namn: 'skiljetecken innanför markering (kap 2 III)', fil: K2_III_IN + 'ljuset-bryts/standard.js', fran: 'kallas *gränsvinkel*.', till: 'kallas *gränsvinkel.*', regel: /skiljetecken/ },
   { namn: 'okänd figur (kap 2 III)', fil: K2_III_IN + 'linser-och-bilder/standard.js', fran: "lage: 'forstoringsglas'", till: "lage: 'forstoringsglaset'", regel: /figur/ },
-  { namn: 'felaktig id (kap 2 III)', fil: K2_III_IN + 'ljus-och-seende/enkel.js', fran: "id: 'hur-vi-ser'", till: "id: 'hur_vi_ser'", regel: /\bid\b/ }
+  { namn: 'felaktig id (kap 2 III)', fil: K2_III_IN + 'ljus-och-seende/enkel.js', fran: "id: 'hur-vi-ser'", till: "id: 'hur_vi_ser'", regel: /\bid\b/ },
+  // avsnitt IV (arbetsorder 40)
+  { namn: 'saknad grundform (kap 2 IV)', fil: K2_IV_IN + 'ogat-och-synen/standard.js', fran: '*Stavar|stav*', till: '*Stavar*', regel: /grundform/ },
+  { namn: 'skiljetecken innanför markering (kap 2 IV)', fil: K2_IV_IN + 'ogat-och-synen/standard.js', fran: 'kallas *ackommodation*.', till: 'kallas *ackommodation.*', regel: /skiljetecken/ },
+  { namn: 'okänd figur (kap 2 IV)', fil: K2_IV_IN + 'farger/standard.js', fran: "lage: 'regnbage'", till: "lage: 'regnbagen'", regel: /figur/ },
+  { namn: 'felaktig id (kap 2 IV)', fil: K2_IV_IN + 'elektromagnetiska-spektrumet/enkel.js', fran: "id: 'infrarott'", till: "id: 'infra_rott'", regel: /\bid\b/ }
 ];
 function stromFiler() {
   const ut = [];
@@ -208,7 +219,7 @@ function stromKoll(filer) {
         if ((s.match(/\*/g) || []).length % 2) f_(`udda antal * i ”${s.slice(0, 60)}…”`);
         for (const m of s.matchAll(/\*([^*]+)\*/g)) { const [ord, gf] = m[1].split('|');
           if (/^[.,;:!?]|[.,;:!?]$/.test(ord) || (gf && /[.,;:!?]$/.test(gf))) f_(`skiljetecken innanför markeringen: *${m[1]}*`);
-          if (!gf && /^[A-ZÅÄÖ]/.test(ord) && (x.mapp.startsWith(VI_IN) || x.mapp.startsWith(K2_IN) || x.mapp.startsWith(K2_II_IN) || x.mapp.startsWith(K2_III_IN))) f_(`begreppet *${ord}* har stor bokstav men ingen grundform`); } }   // (bara VI: ordern; V A har namnet *Arkimedes princip*)
+          if (!gf && /^[A-ZÅÄÖ]/.test(ord) && (x.mapp.startsWith(VI_IN) || x.mapp.startsWith(K2_IN) || x.mapp.startsWith(K2_II_IN) || x.mapp.startsWith(K2_III_IN) || x.mapp.startsWith(K2_IV_IN))) f_(`begreppet *${ord}* har stor bokstav men ingen grundform`); } }   // (bara VI: ordern; V A har namnet *Arkimedes princip*)
       for (const b of figurer) {
         if (!F[b.namn]) { f_(`okänd figur ”${b.namn}” (${b.id})`); continue; }
         try { const r = F[b.namn](b); if (!r || !/<svg/.test(typeof r === 'string' ? r : r.svg)) f_(`figuren ${b.id} (${b.namn}${b.lage ? ' ' + b.lage : ''}) ritar ingen svg`); }
@@ -1091,8 +1102,8 @@ const FIGURKOLL = String.raw`const figurKoll = async () => {
           for (let i = w; i < d.length - w; i++) if (d[i] > m * 1.04 && d.slice(i - w, i + w + 1).every(v => v <= d[i])) t.push(x0 + i);
           const dx = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b); return { toppar: t, lam: dx.length ? dx[Math.floor(dx.length / 2)] : NaN }; };
         // stegen
-        const FORLOPP = { 'ljus se-tallrik': 5, 'ljus mus-tjuv': 3, 'ljus halkamera': 5, 'ljus fizeau': 5, 'ljus spegelbild-steg': 4, 'ljus reflex': 4, 'ljus stralkastare': 4, 'ljus hel-kropp': 4, 'ljus periskop': 4, 'ljus vagfront': 4, 'ljus penna-steg': 5, 'ljus pool': 5, 'ljus hagring': 5, 'ljus diamant': 4, 'ljus prisma-vander': 4, 'ljus linskant': 4, 'ljus verklig-bild': 5, 'ljus forstoringsglas': 6, 'ljud membran': 5, 'ljud resonans': 4, 'ljud ekolod': 5, 'ljud linjal': 4, 'ljud membran-hoger': 4, 'ljud fjader': 3, 'ljud vakuum': 4, 'ljud aska': 4, 'ljud orat-vag': 6, 'ljud gunga': 4, 'ljud stamgafflar': 4, 'ljud stamgaffel-bord': 4, 'ljud vinglas': 4, 'ljud eko-berg': 4, 'ljud ekolod-botten': 5, 'ljud ljudbang': 4, 'ljus spegelbild': 4, 'ljus brytning': 3, 'ljus penna': 4, 'ljus totalreflektion': 3, 'ljus ogat': 4, 'ljus farg': 3 };
-        const STRUKTUR = ['ljus tre-ytor', 'ljus skuggor', 'ljus solformorkelse', 'ljus reflektionslagen', 'ljus slat-skrovlig', 'ljus fonster', 'ljus buktiga-speglar', 'ljus vagspegel', 'ljus brytning-tva', 'ljus fisk', 'ljus glasskiva', 'ljus fiber', 'ljus linstyper', 'ljus tre-lagen', 'ljus konkav-lins', 'ljus halkamera-lins', 'ljus linsformel', 'ljud orat', 'ljus speglar', 'ljus linser', 'ljus spektrum', 'ljud vagtyper', 'ljud tva-modeller', 'ljud vagbegrepp', 'ljud horomraden', 'ljud hastigheter', 'ljud orat-delar', 'ljud huvud', 'ljud snacka',
+        const FORLOPP = { 'ljus ogat-bild': 5, 'ljus stereo': 5, 'ljus mikroskop': 4, 'ljus kikare': 4, 'ljus spegelteleskop': 4, 'ljus prisma-steg': 4, 'ljus regnbage': 6, 'ljus fargade-skuggor': 4, 'ljus herschel': 4, 'ljus fluorescens': 4, 'ljus rontgen': 5, 'ljus se-tallrik': 5, 'ljus mus-tjuv': 3, 'ljus halkamera': 5, 'ljus fizeau': 5, 'ljus spegelbild-steg': 4, 'ljus reflex': 4, 'ljus stralkastare': 4, 'ljus hel-kropp': 4, 'ljus periskop': 4, 'ljus vagfront': 4, 'ljus penna-steg': 5, 'ljus pool': 5, 'ljus hagring': 5, 'ljus diamant': 4, 'ljus prisma-vander': 4, 'ljus linskant': 4, 'ljus verklig-bild': 5, 'ljus forstoringsglas': 6, 'ljud membran': 5, 'ljud resonans': 4, 'ljud ekolod': 5, 'ljud linjal': 4, 'ljud membran-hoger': 4, 'ljud fjader': 3, 'ljud vakuum': 4, 'ljud aska': 4, 'ljud orat-vag': 6, 'ljud gunga': 4, 'ljud stamgafflar': 4, 'ljud stamgaffel-bord': 4, 'ljud vinglas': 4, 'ljud eko-berg': 4, 'ljud ekolod-botten': 5, 'ljud ljudbang': 4, 'ljus spegelbild': 4, 'ljus brytning': 3, 'ljus penna': 4, 'ljus totalreflektion': 3, 'ljus ogat': 4, 'ljus farg': 3 };
+        const STRUKTUR = ['ljus ogat-delar', 'ljus ackommodation', 'ljus pupillen', 'ljus blinda-flacken', 'ljus synfel-fyra', 'ljus hornhinnan-vatten', 'ljus tappar', 'ljus lupp-vinkel', 'ljus prismakikare', 'ljus kamera', 'ljus oppningar', 'ljus synligt-band', 'ljus rod-yta', 'ljus rott-filter', 'ljus fargblandning', 'ljus solnedgang', 'ljus spektrallinjer', 'ljus em-spektrum', 'ljus foton-energi', 'ljus jonisering-grans', 'ljus laser-vagor', 'ljus dubbelspalt', 'ljus fotoeffekt', 'ljus tre-ytor', 'ljus skuggor', 'ljus solformorkelse', 'ljus reflektionslagen', 'ljus slat-skrovlig', 'ljus fonster', 'ljus buktiga-speglar', 'ljus vagspegel', 'ljus brytning-tva', 'ljus fisk', 'ljus glasskiva', 'ljus fiber', 'ljus linstyper', 'ljus tre-lagen', 'ljus konkav-lins', 'ljus halkamera-lins', 'ljus linsformel', 'ljud orat', 'ljus speglar', 'ljus linser', 'ljus spektrum', 'ljud vagtyper', 'ljud tva-modeller', 'ljud vagbegrepp', 'ljud horomraden', 'ljud hastigheter', 'ljud orat-delar', 'ljud huvud', 'ljud snacka',
           'ljud tonhojd-tid', 'ljud styrka-tid', 'ljud gitarrhals', 'ljud klang-tid', 'ljud strang-delar', 'ljud tonomfang', 'ljud flaskor', 'ljud doppler-centrum', 'ljud decibel', 'ljud exponering', 'ljud bullerbekampning', 'ljud avstandslagen', 'ljud audiogram'];
         const ringar = qa('g.fig-steg'), N = FORLOPP[typ];
         if (N) {
@@ -1817,6 +1828,263 @@ const FIGURKOLL = String.raw`const figurKoll = async () => {
             if (g.dataset.panel === 'utan' && !(sp > 10)) f_.push('utan lins ska strålarna träffa papperet på olika ställen');
             if (g.dataset.panel === 'med' && sp > 1) f_.push('med lins ska strålarna samlas i en punkt'); });
         // </III-PROV>
+        // <IV-PROV arbetsorder 40>
+        // ---- Kapitel 2 avsnitt IV Ljus vi ser och ljus vi inte ser (arbetsorder 40): optiken och färgerna mätta i elementen ----
+        } else if (lage === 'ogat-delar') {
+          const g = q('g.fig-oga4'), cx = +g.dataset.cx, cy = +g.dataset.cy, gul = g.dataset.gul.split(',').map(Number), bl = g.dataset.blind.split(',').map(Number), xl = +g.dataset.lins;
+          if (!nara(gul[1], cy, 1) || !(gul[0] > xl + 20) || !nara(gul[0], +g.dataset.nathinna, 1)) f_.push('gula fläcken ligger inte på näthinnan mitt emot linsen');
+          const nv = q('path.fig-oga4-nerv'), m0 = nv && nv.getAttribute('d').match(/[\d.]+/g).map(Number);
+          if (!nv || Math.hypot(m0[0] - bl[0], m0[1] - bl[1]) > 10) f_.push('blinda fläcken ligger inte där synnerven går ut');
+          if (Math.hypot(gul[0] - bl[0], gul[1] - bl[1]) < 8) f_.push('gula och blinda fläcken ligger på samma ställe');
+          const N = qa('g.fig-oga4-namn').map(x => x.dataset.namn);
+          ['hornhinna', 'regnbågshinna', 'pupill', 'lins', 'linsens trådar', 'muskeln runt linsen', 'glaskropp', 'näthinna', 'gula fläcken', 'blinda fläcken', 'synnerv'].forEach(n => { if (!N.includes(n)) f_.push('namnet ' + n + ' saknas'); });
+          const pk = n => { const x = q('g.fig-oga4-namn[data-namn="' + n + '"]'); return x ? [+x.dataset.x, +x.dataset.y] : [NaN, NaN]; };
+          if (Math.hypot(pk('gula fläcken')[0] - gul[0], pk('gula fläcken')[1] - gul[1]) > 4 || Math.hypot(pk('blinda fläcken')[0] - bl[0], pk('blinda fläcken')[1] - bl[1]) > 6) f_.push('namnen på fläckarna pekar fel');
+        } else if (lage === 'ogat-bild') {
+          const g = q('g.fig-oga4'), cx = +g.dataset.cx, cy = +g.dataset.cy, rx = +g.dataset.rx, ry = +g.dataset.ry, i_ = (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+          const slut = {}, sista = {};
+          ['topp', 'fot'].forEach(n => { const T = qa('line[data-roll="till-bilden"][data-fran="' + n + '"]').map(L_);
+            if (T.length < 3) f_.push(n + ': färre än tre strålar');
+            else { if (T.some(l => Math.hypot(l[2] - T[0][2], l[3] - T[0][3]) > 0.6)) f_.push(n + ': strålarna samlas inte i en punkt'); slut[n] = [T[0][2], T[0][3]]; sista[n] = T;
+              if (Math.abs(i_(T[0][2], T[0][3]) - 1) > 0.04) f_.push(n + ': punkten ligger inte på näthinnan'); }
+            const I = qa('line[data-roll="in"][data-fran="' + n + '"]').map(L_), M = qa('line[data-roll="i-ogat"][data-fran="' + n + '"]').map(L_);
+            I.forEach((l, k) => { if (!M[k] || ak(rikt(l), rikt(M[k])) < 1 || !T[k] || ak(rikt(M[k]), rikt(T[k])) < 0.3) f_.push(n + ': en stråle bryts inte både i hornhinnan och i linsen'); }); });
+          if (slut.topp && slut.fot && !(slut.topp[1] > cy && slut.fot[1] < cy)) f_.push('bilden på näthinnan är inte upp och ned');
+          if (sista.topp && sista.fot) { const a = sista.topp[1], b = sista.fot[1], da = rikt(a), db = rikt(b), den = da[0] * db[1] - da[1] * db[0], t = ((b[0] - a[0]) * db[1] - (b[1] - a[1]) * db[0]) / den, X = [a[0] + t * da[0], a[1] + t * da[1]];
+            if (!(i_(X[0], X[1]) < 1)) f_.push('strålarna från toppen och foten korsar inte varandra inne i ögat'); }
+          if (qa('path.fig-oga4-signal').length < 2) f_.push('signalerna längs synnerven saknas');
+        } else if (lage === 'ackommodation') {
+          const P = n => q('g[data-panel="' + n + '"]'), rxL = n => +q('g.fig-oga4', P(n)).dataset.linsRx;
+          if (!(rxL('langt') < rxL('nara') - 2)) f_.push('linsen är inte tunnare för långt bort än för nära');
+          ['langt', 'nara'].forEach(n => { const g = P(n), o = q('g.fig-oga4', g), T = qa('line[data-roll="till-nathinnan"]', g).map(L_), I = qa('line[data-roll="in"]', g).map(L_);
+            if (T.some(l => !nara(l[2], +o.dataset.nathinna, 0.6) || !nara(l[3], +o.dataset.cy, 0.6))) f_.push(n + ': strålarna möts inte på näthinnan');
+            if (n === 'langt' && I.some(l => ak(rikt(l), rikt(I[0])) > 0.3)) f_.push('långt bort: strålarna kommer inte in parallella');
+            if (n === 'nara' && (I.some(l => Math.hypot(l[0] - I[0][0], l[1] - I[0][1]) > 0.6) || ak(rikt(I[0]), rikt(I[2])) < 3)) f_.push('nära: strålarna sprider sig inte från en punkt');
+            const sp = qa('.fig-oga4-trad', g).map(x => x.dataset.spand);
+            if (n === 'langt' && (o.dataset.muskel !== 'avslappnad' || sp.some(x => x !== '1'))) f_.push('långt bort: muskeln ska vara avslappnad och trådarna spända');
+            if (n === 'nara' && (o.dataset.muskel !== 'sammandragen' || sp.some(x => x !== '0'))) f_.push('nära: muskeln ska vara sammandragen och trådarna slaka'); });
+        } else if (lage === 'pupillen') {
+          const r = n => +q('g[data-panel="' + n + '"] circle.fig-oga4-pupill').dataset.r;
+          if (!(r('starkt ljus') * 2 < r('svagt ljus'))) f_.push('pupillen är inte liten i starkt ljus och stor i svagt');
+        } else if (lage === 'blinda-flacken') {
+          const k = q('g.fig-oga4-kryss'), p = q('circle.fig-oga4-prick');
+          if (!k || !p || Math.abs(+p.dataset.x - +k.dataset.x) < 390 || !nara(+p.dataset.y, +k.dataset.y, 1)) f_.push('krysset och pricken står inte ca 8 cm isär på samma höjd');
+          if (!/Blunda med vänster öga/.test(txt())) f_.push('instruktionen saknas');
+        } else if (lage === 'synfel-fyra') {
+          // mötet mäts i strålarna: de två strålarnas sista delar (eller de streckade förlängningarna) skär varandra
+          qa('g.fig-ljus-synfel4').forEach(g => { const typ = g.dataset.typ, glas = g.dataset.glas === '1', xN = +g.dataset.nathinna;
+            let L = qa('line[data-roll="till-motet"]', g).map(L_); if (L.length < 2) L = qa('line.fig-ljus-skenbar[data-roll="bakom"]', g).map(L_);
+            if (L.length < 2) { f_.push(typ + (glas ? ' med glas' : '') + ': strålarna saknas'); return; }
+            const a = L[0], b = L[1], da = rikt(a), db = rikt(b), den = da[0] * db[1] - da[1] * db[0], t = ((b[0] - a[0]) * db[1] - (b[1] - a[1]) * db[0]) / den, X = a[0] + t * da[0];
+            const lins = q('path.fig-ljus-lins[data-glas]', g), lt = lins && lins.dataset.lins;
+            if (typ === 'nar' && !glas && !(X < xN - 2)) f_.push('närsynt: strålarna möts inte framför näthinnan (' + X.toFixed(1) + ' / ' + xN + ')');
+            if (typ === 'over' && !glas && !(X > xN + 2 && qa('line.fig-ljus-skenbar', g).length)) f_.push('översynt: strålarna ska mötas bakom näthinnan (streckat)');
+            if (glas && !nara(X, xN, 1)) f_.push((typ === 'nar' ? 'närsynt' : 'översynt') + ' med glas: strålarna möts inte på näthinnan (' + X.toFixed(1) + ' / ' + xN + ')');
+            if (glas && lt !== (typ === 'nar' ? 'konkav' : 'konvex')) f_.push((typ === 'nar' ? 'närsynt' : 'översynt') + ': fel sorts lins (' + lt + ')'); });
+        } else if (lage === 'hornhinnan-vatten') {
+          ['luft', 'vatten', 'glasogon'].forEach(n => { const g = q('g[data-panel="' + n + '"]'), xN = +g.dataset.nathinna, I = qa('line[data-roll="in"]', g).map(L_), M = qa('line[data-roll="i-ogat"]', g).map(L_);
+            const knack = I.map((l, k) => ak(rikt(l), rikt(M[k])));
+            if (n === 'vatten' && knack.some(v => v > 1)) f_.push('under vatten: hornhinnan bryter för mycket (' + knack.map(v => v.toFixed(1)).join(', ') + '°)');
+            if (n !== 'vatten' && knack.some(v => v < 4)) f_.push(n + ': hornhinnan bryter för lite');
+            let L = qa('line[data-roll="till-motet"]', g).map(L_); const bak = !L.length; if (bak) L = qa('line.fig-ljus-skenbar', g).map(L_);
+            if (L.length < 2) { f_.push(n + ': strålarna saknas'); return; }
+            const a = L[0], b = L[1], da = rikt(a), db = rikt(b), den = da[0] * db[1] - da[1] * db[0], t = ((b[0] - a[0]) * db[1] - (b[1] - a[1]) * db[0]) / den, X = a[0] + t * da[0];
+            if (n === 'vatten' && !(bak && X > xN + 20)) f_.push('under vatten: strålarna ska mötas långt bakom näthinnan');
+            if (n !== 'vatten' && !nara(X, xN, 1)) f_.push(n + ': strålarna möts inte på näthinnan'); });
+        } else if (lage === 'tappar') {
+          const tk = nm => { const t = q('line.fig-ljud-tick[data-nm="' + nm + '"]'); return t ? t.x1.baseVal.value : NaN; }, x4 = tk(400), x7 = tk(700), nmAv = x => 400 + (x - x4) / (x7 - x4) * 300;
+          const topp = {}; qa('polyline.fig-tapp4').forEach(p => { const pt = P_(p), m = pt.reduce((a, b) => b[1] < a[1] ? b : a); topp[p.dataset.farg] = nmAv(m[0]); });
+          if (!nara(topp.blatt, 420, 6) || !nara(topp.gront, 530, 6) || !nara(topp.rott, 560, 6)) f_.push('topparna ligger inte vid ca 420, 530 och 560 nm (' + ['blatt', 'gront', 'rott'].map(k => (topp[k] || NaN).toFixed(0)).join(', ') + ')');
+          if (!(Math.abs(topp.rott - topp.gront) < 40 && topp.gront - topp.blatt > 80)) f_.push('de grönkänsliga och rödkänsliga kurvorna ligger inte nära varandra');
+          const band = q('rect.fig-spek-band'); if (!band || +band.dataset.lam0 !== 400 || +band.dataset.lam1 !== 700) f_.push('färgerna under axeln saknas');
+        } else if (lage === 'stereo') {
+          const T = qa('line[data-roll="till-ogat"]').map(L_), b = qa('g.fig-oga4-uppifran').map(g => +g.dataset.bild);
+          if (T.length !== 2 || ak(rikt(T[0]), rikt(T[1])) < 5) f_.push('ögonen ser inte pennan från olika vinklar');
+          if (b.length !== 2 || !(b[0] * b[1] < 0)) f_.push('bilderna på näthinnorna skiljer sig inte åt');
+        } else if (lage === 'lupp-vinkel') {
+          const v = {}, bi = {};
+          ['utan', 'med'].forEach(n => { const g = q('g[data-panel="' + n + '"]'), T = qa('line[data-roll="till-ogat"]', g).map(L_), pp = g.dataset.pupill.split(',').map(Number);
+            if (T.length !== 2 || T.some(l => !nara(l[2], pp[0], 0.6) || !nara(l[3], pp[1], 0.6))) f_.push(n + ': strålarna når inte pupillen');
+            else { v[n] = Math.acos(Math.min(1, (rikt(T[0])[0] * rikt(T[1])[0] + rikt(T[0])[1] * rikt(T[1])[1]) / Math.hypot(...rikt(T[0])) / Math.hypot(...rikt(T[1])))) * 180 / Math.PI; }
+            bi[n] = +q('line[data-nathinnebild]', g).dataset.nathinnebild;
+            if (n === 'med') qa('line[data-roll="till-luppen"]', g).forEach((l, k) => { if (ak(rikt(L_(l)), rikt(T[k])) < 2) f_.push('med lupp: strålen bryts inte i luppen'); }); });
+          if (!(v.med > 3 * v.utan)) f_.push('vinkeln med lupp är inte mycket större (' + (v.utan || 0).toFixed(1) + '° / ' + (v.med || 0).toFixed(1) + '°)');
+          if (!(bi.med > 3 * bi.utan)) f_.push('bilden på näthinnan är inte större med lupp');
+        } else if (lage === 'mikroskop') {
+          const d = q('g.fig-mikro4-data').dataset, xA = L_(q('line.fig-ljus-axel'))[0], yOb = +d.ob, fOb = +d.fob, yOk = +d.ok, fOk = +d.fok, hp = +d.hp;
+          const skar = (a, b) => { const da = rikt(a), db = rikt(b), den = da[0] * db[1] - da[1] * db[0], t = ((b[0] - a[0]) * db[1] - (b[1] - a[1]) * db[0]) / den; return [a[0] + t * da[0], a[1] + t * da[1]]; };
+          const gf = st('ob-genom-f'), mi = st('ob-mitten'), Bt = skar(gf, mi);
+          if (avst(xA, yOb - fOb, gf) > 1) f_.push('objektivet: strålen bryts inte genom F');
+          if (avst(xA, yOb, mi) > 1) f_.push('objektivet: strålen går inte rakt genom mitten');
+          if (!(Bt[1] < yOb && (Bt[0] - xA) * hp < 0 && Math.abs(Bt[0] - xA) > 2 * hp)) f_.push('objektivets bild är inte verklig, förstorad och upp och ned');
+          const aOk = Bt[1] - yOk; if (!(aOk >= 0.6 * fOk && aOk < fOk)) f_.push('bilden ligger inte strax innanför okularets brännpunkt (' + (Bt[1] - yOk).toFixed(1) + ' / ' + fOk + ')');
+          if (avst(xA, yOk - fOk, st('ok-genom-f')) > 1) f_.push('okularet: strålen bryts inte genom F');
+          const S = qa('line.fig-ljus-skenbar[data-roll="forlangning"]').map(L_), Sk = S.length === 2 ? skar(S[0], S[1]) : [NaN, NaN];
+          if (S.length !== 2 || S.some(l => Math.hypot(l[2] - Sk[0], l[3] - Sk[1]) > 1)) f_.push('förlängningarna möts inte i skenbilden');
+          else if (!((Sk[0] - xA) * (Bt[0] - xA) > 0 && Math.abs(Sk[0] - xA) > Math.abs(Bt[0] - xA))) f_.push('den slutliga bilden är inte större och upp och ned');
+        } else if (lage === 'kikare') {
+          const d = q('g[data-bild]').dataset, yA = L_(q('line.fig-ljus-axel'))[1], xF = +d.x, fOk = +d.fok, xOk = +d.xok, pkt = {};
+          ['topp', 'fot'].forEach(n => { const I = qa('line[data-knippe="' + n + '"][data-roll="in"]').map(L_), M = qa('line[data-knippe="' + n + '"][data-roll="mellan"]').map(L_), U = qa('line[data-knippe="' + n + '"][data-roll="ut"]').map(L_);
+            if (I.some(l => ak(rikt(l), rikt(I[0])) > 0.3)) f_.push(n + ': knippet går inte in parallellt');
+            const da = rikt(M[0]), db = rikt(M[2]), den = da[0] * db[1] - da[1] * db[0], t = ((M[2][0] - M[0][0]) * db[1] - (M[2][1] - M[0][1]) * db[0]) / den, X = [M[0][0] + t * da[0], M[0][1] + t * da[1]]; pkt[n] = X;
+            if (M.some(l => avst(X[0], X[1], l) > 0.6) || !nara(X[0], xF, 1)) f_.push(n + ': knippet samlas inte i en punkt vid F');
+            if (U.some(l => ak(rikt(l), rikt(U[0])) > 3)) f_.push(n + ': knippet går inte ut nästan parallellt'); });
+          if (!(pkt.topp && pkt.fot && pkt.topp[1] > yA && pkt.fot[1] < yA)) f_.push('bilden är inte upp och ned');
+          if (!(xOk - xF <= fOk && xOk - xF >= 0.8 * fOk)) f_.push('okularet står inte så att bilden ligger strax innanför dess brännpunkt');
+        } else if (lage === 'prismakikare') {
+          const R = qa('circle.fig-prisma4-reflex');
+          if (R.length !== 4) f_.push(R.length + ' reflexer, inte fyra');
+          const S = ['in', 'ned1', 'tillbaka', 'ned2', 'ut'].map(r => st(r));
+          for (let k = 0; k < 4; k++) { const v = ak(rikt(S[k]), rikt(S[k + 1])); if (!nara(v, 90, 0.5) || !nara(S[k][2], S[k + 1][0], 0.6) || !nara(S[k][3], S[k + 1][1], 0.6)) f_.push('reflex ' + (k + 1) + ': vägen vänder inte 90° (infallsvinkeln 45°)'); }
+          const pr = qa('polygon[data-prisma]').map(p => [...p.points].map(x => [x.x, x.y]));
+          R.forEach((c, k) => { const x = c.cx.baseVal.value, y = c.cy.baseVal.value, pa = pr.some(P => [[P[0], P[1]], [P[1], P[2]]].some(([a, b]) => avst(x, y, [a[0], a[1], b[0], b[1]]) < 0.8));
+            if (!pa) f_.push('reflex ' + (k + 1) + ' ligger inte på ett prismas sida'); });
+          if (Math.asin(1 / 1.5) * 180 / Math.PI > 45) f_.push('45° är inte större än gränsvinkeln');
+        } else if (lage === 'spegelteleskop') {
+          const sp = q('polyline[data-huvudspegel]'), p = P_(sp), F = sp.dataset.f.split(',').map(Number), mitt = p[Math.floor(p.length / 2)], d = q('g[data-fprim]').dataset;
+          if (!(mitt[1] > p[0][1] + 2 && mitt[1] > p[p.length - 1][1] + 2)) f_.push('huvudspegeln är inte konkav');
+          const ymax = Math.max(...qa('line.fig-ljus-strale').map(L_).flatMap(l => [l[1], l[3]]));
+          if (!(mitt[1] >= ymax - 6)) f_.push('huvudspegeln står inte längst ned');
+          qa('line[data-roll="mot-f"]').forEach(l => { if (avst(F[0], F[1], L_(l)) > 1) f_.push('en stråle reflekteras inte mot brännpunkten'); });
+          const ps = L_(q('line[data-planspegel]')); if (!nara(ak(rikt(ps), [1, 0]), 45, 0.5)) f_.push('den plana spegeln lutar inte 45°');
+          if (!((ps[1] + ps[3]) / 2 > F[1])) f_.push('den plana spegeln sitter inte före brännpunkten');
+          const Fp = d.fprim.split(',').map(Number);
+          qa('line[data-roll="at-sidan"]').forEach(l => { const a = L_(l); if (!(a[2] > a[0]) || avst(Fp[0], Fp[1], a) > 1) f_.push('ljuset går inte ut åt sidan mot brännpunkten utanför röret'); });
+          qa('line[data-roll="till-ogat"]').forEach(l => { const a = L_(l); if (!nara(a[1], a[3], 0.6)) f_.push('efter okularet går ljuset inte parallellt till ögat'); });
+          if (!(+d.okular > +d.vagg)) f_.push('okularet sitter inte på rörets sida');
+        } else if (lage === 'kamera') {
+          const d = q('g[data-kamera]').dataset, xL = +d.lins, xS = +d.sensor, yA = +d.axel, a = +d.a, b = +d.b, fl = +d.f;
+          if (!nara(1 / a + 1 / b, 1 / fl, 0.0003) || !nara(xS - xL, b, 0.6)) f_.push('sensorn står inte där linsformeln säger');
+          const ut = {};
+          ['topp', 'fot'].forEach(n => { const m = qa('line[data-fran="' + n + '"][data-roll="mitten"]').map(L_)[0], E = qa('line[data-fran="' + n + '"][data-roll$="-ut"]').map(L_);
+            if (!m || avst(xL, yA, m) > 0.6) f_.push(n + ': strålen går inte genom objektivets mitt');
+            if (E.length !== 2 || E.some(l => !nara(l[2], xS, 0.6) || !nara(l[3], E[0][3], 0.6))) f_.push(n + ': strålarna möts inte på sensorn'); else ut[n] = E[0][3]; });
+          if (!(ut.topp > yA && ut.fot < yA)) f_.push('bilden på sensorn är inte upp och ned');
+        } else if (lage === 'oppningar') {
+          const k = +q('g[data-skala]').dataset.skala;
+          qa('rect[data-varde]').forEach(r => { const v = +r.dataset.varde, w = r.width.baseVal.value; if (!nara(w, Math.max(v * k, 0.6), 0.3)) f_.push(r.dataset.namn + ': stapeln är inte ' + v + ' m'); });
+          ['ca 0,04 m', 'ca 0,03 m', '2,4 m', '6,5 m', '1,7 m'].forEach(t => { if (!qa('text').some(x => x.textContent === t)) f_.push('måttet ' + t + ' saknas'); });
+        } else if (lage === 'prisma-steg') {
+          const d = q('g[data-prisma4]').dataset, n1 = d.n1.split(',').map(Number), n2 = d.n2.split(',').map(Number), v = q('g.fig-spek-vitt').dataset, d0 = [v.x2 - v.x1, v.y2 - v.y1];
+          const sn = x => Math.sin(x * Math.PI / 180), av = {}, yS = {};
+          qa('line[data-roll="i-prismat"]').forEach(l => { const fa = l.dataset.farg, n = +l.dataset.n, a = L_(l), u = L_(q('line[data-roll="ut"][data-farg="' + fa + '"]'));
+            const i1 = ak(d0, n1), r1 = ak(rikt(a), n1), i2 = ak(rikt(a), n2), r2 = ak(rikt(u), n2);
+            if (!(r1 < i1) || !nara(sn(i1) / sn(r1), n, 0.01)) f_.push(fa + ': vid första ytan bryts ljuset inte mot normalen enligt n');
+            if (!(r2 > i2) || !nara(sn(r2) / sn(i2), n, 0.01)) f_.push(fa + ': vid andra ytan bryts ljuset inte från normalen enligt n');
+            av[fa] = ak(d0, rikt(u)); yS[fa] = u[3]; });
+          const o = ['rott', 'orange', 'gult', 'gront', 'blatt', 'violett'];
+          if (o.some((k, i) => i && !(av[k] > av[o[i - 1]]))) f_.push('violett bryts inte mest och rött minst');
+          if (!(yS.rott < yS.violett)) f_.push('på skärmen står inte rött överst');
+        } else if (lage === 'synligt-band') {
+          const b = q('rect.fig-spek-band'), d = q('g[data-x0]').dataset, x0 = +d.x0, x1 = +d.x1, X = nm => x0 + (nm - 380) / 370 * (x1 - x0);
+          if (+b.dataset.lam0 !== 380 || +b.dataset.lam1 !== 750) f_.push('bandet går inte från 380 till 750 nm');
+          const G = { violett: [380, 450], 'blått': [450, 495], 'grönt': [495, 570], gult: [570, 590], orange: [590, 620], 'rött': [620, 750] };
+          qa('text[data-farg-namn]').forEach(t => { const n = t.dataset.fargNamn, x = t.x.baseVal[0].value, g = G[n]; if (!g || !(x >= X(g[0]) && x <= X(g[1]))) f_.push('namnet ' + n + ' står inte där färgen ligger'); });
+          const w = q('polyline[data-roll="vag"]'); if (!w || !(+w.dataset.lam1 > +w.dataset.lam0)) f_.push('vågen får inte längre våglängd mot rött');
+        } else if (lage === 'regnbage') {
+          const m = L_(q('line[data-roll="mot-solen"]')), D = {}, v = {};
+          ['rott', 'violett'].forEach(fa => { const l = L_(q('line[data-roll="till-ogat"][data-farg="' + fa + '"]')); v[fa] = ak(rikt(m), [l[0] - l[2], l[1] - l[3]]); D[fa] = l[1]; });
+          if (!nara(v.rott, 42, 0.5) || !nara(v.violett, 40, 0.5)) f_.push('vinklarna från punkten mitt emot solen är inte 42° och 40° (' + v.rott.toFixed(1) + ', ' + v.violett.toFixed(1) + ')');
+          if (!(D.rott < D.violett)) f_.push('rött kommer inte från droppar högre upp än violett');
+          const dd = q('g[data-droppe]').dataset, C = [+dd.cx, +dd.cy], w = q('g.fig-spek-vitt[data-roll="in-droppen"]').dataset, d0 = [w.x2 - w.x1, w.y2 - w.y1], sn = x => Math.sin(x * Math.PI / 180), r1 = {};
+          ['rott', 'violett'].forEach(fa => { const a = L_(q('line[data-roll="i-droppen"][data-farg="' + fa + '"]')), b = L_(q('line[data-roll="reflekterad"][data-farg="' + fa + '"]')), c = L_(q('line[data-roll="ut-droppen"][data-farg="' + fa + '"]')), n = +q('line[data-roll="i-droppen"][data-farg="' + fa + '"]').dataset.n;
+            const N1 = [a[0] - C[0], a[1] - C[1]], N2 = [a[2] - C[0], a[3] - C[1]], N3 = [b[2] - C[0], b[3] - C[1]];
+            const i1 = ak(d0, N1), b1 = ak(rikt(a), N1); r1[fa] = b1;
+            if (!nara(sn(i1) / sn(b1), n, 0.01)) f_.push(fa + ': ljuset bryts inte in i droppen enligt n');
+            if (!nara(ak(rikt(a), N2), ak(rikt(b), N2), 0.5)) f_.push(fa + ': reflektionen mot baksidan följer inte reflektionslagen');
+            if (!nara(sn(ak(rikt(c), N3)) / sn(ak(rikt(b), N3)), n, 0.01)) f_.push(fa + ': ljuset bryts inte ut ur droppen enligt n'); });
+          if (!(r1.violett < r1.rott)) f_.push('violett bryts inte mer än rött i droppen');
+        } else if (lage === 'rod-yta') {
+          const P = n => q('g[data-panel="' + n + '"]'), lum = el => { const c = getComputedStyle(el).fill.match(/\d+(\.\d+)?/g).map(Number); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };
+          const uV = qa('line[data-roll="ut"]', P('vitt')); if (uV.length !== 1 || uV[0].dataset.farg !== 'rott') f_.push('i vitt ljus ska bara rött reflekteras');
+          if (!q('g.fig-spek-vitt', P('vitt'))) f_.push('vitt ljus saknas');
+          if (qa('line[data-roll="ut"]', P('blatt')).length) f_.push('i blått ljus ska inget reflekteras');
+          if (!(lum(q('rect[data-yta]', P('blatt'))) < 0.2)) f_.push('i blått ljus ska ytan se svart ut');
+          const iB = q('line[data-roll="in"]', P('blatt')); if (!iB || iB.dataset.farg !== 'blatt') f_.push('blått ljus saknas');
+        } else if (lage === 'rott-filter') {
+          const G = qa('line[data-roll="genom-filtret"]'), T = qa('line[data-roll="till-filtret"]').map(l => l.dataset.farg);
+          if (!G.length || G.some(l => l.dataset.farg !== 'rott')) f_.push('bara rött ska komma igenom filtret');
+          if (['violett', 'blatt', 'gront', 'gult', 'orange', 'rott'].some(k => !T.includes(k))) f_.push('hela spektrumet når inte filtret');
+        } else if (lage === 'fargblandning') {
+          const prov = k => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); t.setAttribute('class', 'fig-bl4-' + k); s.appendChild(t); const v = getComputedStyle(t).fill; t.remove(); return v; };
+          const MIX = { 'rott+gront': 'gult', 'gront+blatt': 'cyan', 'rott+blatt': 'magenta', 'rott+gront+blatt': 'vitt', 'cyan+magenta': 'blatt', 'magenta+gult': 'rott', 'cyan+gult': 'gront', 'cyan+magenta+gult': 'svart' };
+          const C = qa('circle[data-cirkel]').map(c => [c.dataset.cirkel, c.cx.baseVal.value, c.cy.baseVal.value, c.r.baseVal.value]);
+          qa('[data-blandning*="+"]').forEach(el => { const b = el.dataset.blandning, ok = MIX[b], pk = el.dataset.punkt.split(',').map(Number), in_ = b.split('+');
+            if (el.dataset.farg !== ok || getComputedStyle(el).fill !== prov(ok)) f_.push(b + ' ger inte ' + ok + ' (' + el.dataset.farg + ')');
+            const panel = el.closest('g[data-panel]'), egna = qa('circle[data-cirkel]', panel).map(c => [c.dataset.cirkel, c.cx.baseVal.value, c.cy.baseVal.value, c.r.baseVal.value]);
+            if (egna.some(([n, x, y, r]) => (Math.hypot(pk[0] - x, pk[1] - y) < r) !== in_.includes(n))) f_.push('ytan ' + b + ' är inte överlappet mellan just de cirklarna'); });
+          if (qa('[data-blandning*="+"]').length !== 8) f_.push('överlappen ska vara fyra i varje panel');
+        } else if (lage === 'fargade-skuggor') {
+          const prov = k => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); t.setAttribute('class', 'fig-bl4-' + k); s.appendChild(t); const v = getComputedStyle(t).fill; t.remove(); return v; };
+          const h = q('rect[data-hand]'), y1 = +h.dataset.y1, y2 = +h.dataset.y2, xH = +h.dataset.x, d = q('g[data-lamporna]').dataset, xL = +d.lamporna, xV = +d.vaggen, MIX = { rott: 'cyan', gront: 'magenta', blatt: 'gult' };
+          qa('rect[data-skugga]').forEach(r => { const fa = r.dataset.skugga, lp = q('circle[data-lampa="' + fa + '"]'), yL = +lp.dataset.y, k = (xV - xL) / (xH - xL);
+            if (!nara(+r.dataset.y1, yL + (y1 - yL) * k, 0.8) || !nara(+r.dataset.y2, yL + (y2 - yL) * k, 0.8)) f_.push('skuggan från den ' + fa + ' lampan ligger fel');
+            if (r.dataset.farg !== MIX[fa] || getComputedStyle(r).fill !== prov(MIX[fa])) f_.push('där ' + fa + ' skyms ska skuggan vara ' + MIX[fa] + ' (' + r.dataset.farg + ')'); });
+          if (qa('rect[data-skugga]').length !== 3) f_.push('tre skuggor ska finnas');
+        } else if (lage === 'solnedgang') {
+          const V = n => q('g[data-panel="' + n + '"] [data-roll="genom-luften"]'), dag = V('dag'), kv = V('kvall');
+          if (!(+kv.dataset.vag > 3 * +dag.dataset.vag)) f_.push('vid solnedgång ska vägen genom luften vara mycket längre');
+          if (kv.dataset.fargFram !== 'rott') f_.push('vid solnedgång ska rött ljus nå betraktaren');
+          if (!(qa('g[data-panel="kvall"] line[data-roll="sprids"]').length > qa('g[data-panel="dag"] line[data-roll="sprids"]').length + 2)) f_.push('vid solnedgång ska mer blått spridas bort');
+        } else if (lage === 'spektrallinjer') {
+          const R = n => qa('g[data-rad="' + n + '"] [data-linje]').map(x => [+x.dataset.linje, +x.dataset.x]).sort((a, b) => a[0] - b[0]), e = R('emission'), a = R('absorption');
+          if (!e.length || e.length !== a.length || e.some((x, i) => x[0] !== a[i][0] || !nara(x[1], a[i][1], 0.1))) f_.push('emissionslinjerna och absorptionslinjerna ligger inte på samma våglängder');
+          if (q('g[data-rad="kontinuerligt"] [data-linje]')) f_.push('det kontinuerliga spektrumet har linjer');
+        } else if (lage === 'em-spektrum' || lage === 'jonisering-grans') {
+          const T = qa('line[data-exp]').map(l => [+l.dataset.exp, l.x1.baseVal.value]).sort((a, b) => a[0] - b[0]), dx = T.slice(1).map((x, i) => x[1] - T[i][1]);
+          if (T.length < 15 || dx.some(v => !nara(v, dx[0], 0.15))) f_.push('axeln har inte lika långt mellan tiopotenserna');
+          const X = lg => T[0][1] + (lg - T[0][0]) * dx[0];
+          if (lage === 'em-spektrum') {
+            const v = q('[data-omrade="synligt"]');
+            if (!v || +v.dataset.lam0 !== 380 || +v.dataset.lam1 !== 750 || !nara(v.x.baseVal.value, X(Math.log10(380e-9)), 0.6) || !nara(v.x.baseVal.value + v.width.baseVal.value, X(Math.log10(750e-9)), 0.6)) f_.push('synligt ljus är inte bandet 380–750 nm i spektralfärger');
+            ['frekvens', 'energi'].forEach(p => { const g = q('g[data-pil="' + p + '"]'), l = g && L_(q('line', g)), sp = g && [...q('polygon', g).points][0]; if (!g || !(sp.x < l[0] - 20 && nara(l[1], l[3], 0.5))) f_.push('pilen ' + p + ' pekar inte mot kort våglängd (vänster)'); });
+            ['högre frekvens', 'mer energi per foton', 'gammastrålning', 'röntgenstrålning', 'ultraviolett', 'synligt ljus', 'infrarött', 'mikrovågor', 'radiovågor'].forEach(t => { if (!qa('text').some(x => x.textContent === t)) f_.push('"' + t + '" saknas'); });
+          } else { const g = q('line[data-grans]'), xg = g && g.x1.baseVal.value;
+            if (!g || getComputedStyle(g).strokeDasharray === 'none') f_.push('gränsen är inte streckad');
+            if (!qa('text').some(t => t.textContent === 'ungefärlig gräns' && Math.abs(t.x.baseVal[0].value - xg) < 10)) f_.push('gränsen är inte märkt ungefärlig gräns');
+            if (!(xg > X(-8) && xg < X(Math.log10(200e-9)))) f_.push('gränsen ligger inte i den kortvågiga delen av UV'); }
+        } else if (lage === 'foton-energi') {
+          const w = qa('polyline.fig-vag4'), e = qa('rect[data-energi]').map(r => r.height.baseVal.value);
+          if (w.length !== 2 || +w[0].dataset.amp !== +w[1].dataset.amp) f_.push('vågorna har inte samma amplitud');
+          else { const l0 = +w[0].dataset.lam, l1 = +w[1].dataset.lam; if (!(l0 > l1 && e[1] > e[0] && nara(e[1] / e[0], l0 / l1, 0.3))) f_.push('energin per foton är inte i proportion till frekvensen'); }
+        } else if (lage === 'herschel') {
+          const tr = Object.fromEntries(q('g[data-traff]').dataset.traff.split(',').map(x => x.split(':')).map(([k, v]) => [k, +v])), t = Object.fromEntries(qa('g.fig-term4').map(g => [g.dataset.term, g]));
+          const sk = q('rect.fig-herschel4-skugga'), xk = +t.kontroll.dataset.x;
+          if (!(xk > +sk.dataset.x1 && xk < +sk.dataset.x2) || Object.values(tr).some(x => Math.abs(x - xk) < 15)) f_.push('kontrolltermometern står inte i skuggan, utanför ljuset');
+          if (!(+t.ir.dataset.x > tr.rott + 1)) f_.push('termometern för infrarött står inte utanför det röda');
+          const tmp = Object.fromEntries(Object.entries(t).map(([k, g]) => [k, +g.dataset.temp]));
+          if (Object.entries(tmp).some(([k, v]) => k !== 'ir' && v >= tmp.ir) || !(tmp.ir > tmp.kontroll)) f_.push('termometern utanför det röda visar inte högst temperatur');
+        } else if (lage === 'fluorescens') {
+          const u = q('polyline[data-roll="uv"]'), b = q('polyline[data-roll="blatt"]');
+          if (!u || !b || !(+b.dataset.lam > +u.dataset.lam)) f_.push('det utsända ljuset har inte längre våglängd än UV-strålningen');
+          if (u && getComputedStyle(u).strokeDasharray === 'none') f_.push('UV-strålningen är inte streckad');
+        } else if (lage === 'rontgen') {
+          const de = q('[data-detektor]'), bi = q('[data-bild]'), R = n => q('g.fig-steg[data-steg="' + n + '"]').dataset, mid = e => { const b = e.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+          const dist = (r, e) => Math.hypot(+r.cx - mid(e)[0], +r.cy - mid(e)[1]);
+          if (!de || !bi || de === bi) f_.push('detektorn och bilden saknas');
+          else if (!(dist(R(4), de) < dist(R(4), bi) && dist(R(5), q('[data-dator]')) < dist(R(5), de))) f_.push('detektorn och den färdiga bilden visas inte som två olika steg');
+          const lum = el => { const c = getComputedStyle(el).fill.match(/\d+(\.\d+)?/g).map(Number); return (c[0] + c[1] + c[2]) / 765; };
+          if (!bi || !(lum(q('rect.fig-rontgen4-bildben')) > lum(bi) + 0.5)) f_.push('benen är inte ljusa på bilden');
+          if (qa('line[data-roll="igenom"]').length <= qa('line[data-roll="stoppas"]').length) f_.push('det mesta ska gå igenom den mjuka vävnaden');
+        } else if (lage === 'laser-vagor') {
+          const W = n => qa('g[data-panel="' + n + '"] polyline').map(p => [+p.dataset.lam, +p.dataset.rikt, +p.dataset.fas]), lz = W('laser'), en = W('enfarg'), vi = W('vitt');
+          if (lz.some(w => w[0] !== lz[0][0] || !nara(w[1], lz[0][1], 0.5) || !nara(w[2], lz[0][2], 0.01))) f_.push('laserljusets vågor har inte samma våglängd, riktning och fas');
+          if (en.some(w => w[0] !== en[0][0]) || en.every(w => nara(w[2], en[0][2], 0.01))) f_.push('det enfärgade ljuset ska ha samma våglängd men vara i otakt');
+          if (vi.every(w => w[0] === vi[0][0])) f_.push('det vita ljuset ska ha olika våglängder');
+        } else if (lage === 'dubbelspalt') {
+          const d = q('g[data-dubbel]').dataset, sp = d.springor.split(',').map(Number), xS = +d.x, xSk = +d.skarm, lam = +d.lam, ym = +d.mitt;
+          const I = y => Math.cos(Math.PI * (Math.hypot(xSk - xS, y - sp[0]) - Math.hypot(xSk - xS, y - sp[1])) / lam) ** 2;
+          const B_ = qa('rect.fig-dubbel4-band').map(r => [+r.dataset.y, +r.dataset.i]);
+          if (B_.some(([y, v]) => !nara(v, I(y), 0.02))) f_.push('banden stämmer inte med vägskillnaden från springorna');
+          const m = B_.reduce((a, b) => Math.abs(b[0] - ym) < Math.abs(a[0] - ym) ? b : a); if (!(m[1] > 0.95)) f_.push('bandet i mitten är inte ljust');
+          let byt = 0; for (let k = 1; k < B_.length; k++) if ((B_[k][1] > 0.5) !== (B_[k - 1][1] > 0.5)) byt++;
+          if (byt < 6) f_.push('ljusa och mörka band växlar inte');
+        } else if (lage === 'fotoeffekt') {
+          const n = (p, x) => qa('g[data-panel="' + p + '"] ' + x).length, rf = n('rott', 'polyline[data-foton]'), uf = n('uv', 'polyline[data-foton]');
+          if (!(rf > uf && rf >= 5 && uf <= 3)) f_.push('många röda fotoner och några få UV-fotoner ska träffa plattan (' + rf + ' / ' + uf + ')');
+          if (n('rott', 'g[data-elektron]')) f_.push('rött ljus ska inte slå loss några elektroner');
+          if (!n('uv', 'g[data-elektron]')) f_.push('UV-ljus ska slå loss elektroner');
+        // </IV-PROV>
         } else if (lage === 'foremal') {
           const pA = q('g[data-panel="absorberar"]'), pR = q('g[data-panel="reflekterar"]'), pG = q('g[data-panel="genom"]');
           const ia = L_(q('line[data-roll="in"]', pA)), box = q('rect.fig-ljus-svart', pA), bx = box.x.baseVal.value, by = box.y.baseVal.value;
@@ -3456,8 +3724,8 @@ async function bild(c, dk, lage, vad) {
 const KAPITEL = [
   { mapp: 'materia_och_universum', nr: 'I', titel: 'Materia och universum', avsnitt: ['solsystemet_och_jorden'],
     alla: 'I II III IV V' },
-  // kapitel 2 Ljud och ljus (arbetsorder 33): avsnitt I byggt, II (34) och III (38) byggda, IV tonat
-  { mapp: 'ljud_och_ljus', nr: 'II', titel: 'Ljud och ljus', avsnitt: ['vad_ljud_ar', 'ljud_omkring_oss', 'ljusets_vag'], alla: 'I II III IV' },
+  // kapitel 2 Ljud och ljus (arbetsorder 33): avsnitt I byggt, II (34), III (38) och IV (40) byggda
+  { mapp: 'ljud_och_ljus', nr: 'II', titel: 'Ljud och ljus', avsnitt: ['vad_ljud_ar', 'ljud_omkring_oss', 'ljusets_vag', 'ljus_vi_ser_och_inte_ser'], alla: 'I II III IV' },
   // Kraft och rörelse (arbetsorder 39, 2026-11-26): kraftavsnitten I–III först, sedan repetitionerna IV Materia, V
   // Universum (tonat, finns inte än: null) och VI Ljud och ljus. Mappnamnen är kvar från den gamla ordningen.
   { mapp: 'kraft_och_rorelse', nr: 'III', titel: 'Kraft och rörelse', avsnitt: ['rorelse_och_kraft', 'fall_kast_och_balans', 'tryck_arbete_och_maskiner', 'materia_repetition', null, 'ljud_och_ljus_repetition'],
