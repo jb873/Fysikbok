@@ -59,6 +59,15 @@ const TEXTER = {
   vib: { kalla: 'VI-B-Repetition-Ljus-alla-nivaer-v3.md', mapp: 'ljus', figurer: './kap3-figurer-vib.js', titel: 'B: Ljus',
          order: 'Arbetsorder 30 (2026-11-20)', sidmapp: 'kraft_och_rorelse/ljud_och_ljus_repetition', sida: 'VI. Repetition: ljud och ljus',
          grundform: {} },
+  // Avsnitt V Repetition: universum (arbetsorder 41, 2026-11-26): node verktyg/kap3-omvandlare.js --text una / --text unb,
+  // som VI (samma kod): "Det här repeterar du" och grundformen vid stor bokstav. Big Bang får grundformen big bang (Språkrådets
+  // stavning) och egennamnet Vintergatan sig självt (inte "vintergatan").
+  una: { kalla: 'V-A-Repetition-Universums-uppbyggnad-alla-nivaer-v5.md', mapp: 'universums-uppbyggnad', figurer: './kap3-figurer-una.js', titel: 'A: Universums uppbyggnad',
+         order: 'Arbetsorder 41 (2026-11-26)', sidmapp: 'kraft_och_rorelse/universum_repetition', sida: 'V. Repetition: universum',
+         grundform: { 'Big Bang': 'big bang', 'Vintergatan': 'Vintergatan' } },
+  unb: { kalla: 'V-B-Repetition-Solsystemet-och-manniskan-alla-nivaer-v3.md', mapp: 'solsystemet-och-manniskan', figurer: './kap3-figurer-unb.js', titel: 'B: Solsystemet och människan',
+         order: 'Arbetsorder 41 (2026-11-26)', sidmapp: 'kraft_och_rorelse/universum_repetition', sida: 'V. Repetition: universum',
+         grundform: {} },
   // Kapitel 2 Ljud och ljus, avsnitt I Vad ljud är (arbetsorder 33, 2026-11-21): node verktyg/kap3-omvandlare.js --text 2ia
   // (2ib, 2ic, 2id). Samma omvandlare som kapitel 3 (ordern: generell, ingen parallell variant): kap säger var källan
   // står (kallor/kap2/). Grundformen vid stor bokstav och "Det här lär du dig" som i VI.

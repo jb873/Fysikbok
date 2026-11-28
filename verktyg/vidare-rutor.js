@@ -44,6 +44,9 @@ const TABELL = [
   // VI A (arbetsorder 33): länkar till kapitel 2 Ljud och ljus, avsnitt I Vad ljud är (och II, arbetsorder 34), där innehållet hör hemma – en annan
   // sida (sida: mappen från roten, nivån och [text, avsnitt]); rutan får inledningen ur sida.inledning. VI B (arbetsorder
   // 30) fick ingen ruta förrän kapitlets avsnitt om ljus fanns: se VI B nedan (arbetsorder 38)
+  // V A och V B (arbetsorder 41): ingen ruta (ordern säger inget om länkar)
+  { fil: 'kraft_och_rorelse/universum_repetition/innehall/universums-uppbyggnad/fordjupning.js', text: 'V A Universums uppbyggnad', avsnitt: [] },
+  { fil: 'kraft_och_rorelse/universum_repetition/innehall/solsystemet-och-manniskan/fordjupning.js', text: 'V B Solsystemet och människan', avsnitt: [] },
   { fil: 'kraft_och_rorelse/ljud_och_ljus_repetition/innehall/ljud/fordjupning.js', text: 'VI A Ljud', avsnitt: [],
     // (arbetsorder 34: också avsnitt II – decibel och energi till II D Ljudintensitet, ljudbangen till II C Machtal och
     // Ljudvallen; inledningen säger då bara kapitlet)

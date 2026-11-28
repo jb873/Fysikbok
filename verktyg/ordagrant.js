@@ -234,6 +234,8 @@ for (const [TX, KF, MP, SM = 'fall_kast_och_balans'] of [['II A', 'IV-A-Resulter
                             ['III D', 'V-D-Maskiner-och-effekt-alla-nivaer-v3.md', 'havstangen-och-enkla-maskiner', 'tryck_arbete_och_maskiner'],   // (arbetsorder 29)
                             ['VI A', 'VI-A-Repetition-Ljud-alla-nivaer-v4.md', 'ljud', 'ljud_och_ljus_repetition'],   // (arbetsorder 30; v4: 32)
                             ['VI B', 'VI-B-Repetition-Ljus-alla-nivaer-v3.md', 'ljus', 'ljud_och_ljus_repetition'],   // (arbetsorder 30)
+                            ['V A', 'V-A-Repetition-Universums-uppbyggnad-alla-nivaer-v5.md', 'universums-uppbyggnad', 'universum_repetition'],   // (arbetsorder 41, som VI)
+                            ['V B', 'V-B-Repetition-Solsystemet-och-manniskan-alla-nivaer-v3.md', 'solsystemet-och-manniskan', 'universum_repetition'],   // (arbetsorder 41)
                             // Kapitel 2 Ljud och ljus, avsnitt I (arbetsorder 33): källorna i kallor/kap2/, sidan ljud_och_ljus/vad_ljud_ar
                             ['Kap 2 I A', 'Kap2-I-A-Ljud-ar-vibrationer-alla-nivaer-v5.md', 'ljud-ar-vibrationer', 'ljud_och_ljus/vad_ljud_ar'],
                             ['Kap 2 I B', 'Kap2-I-B-Ljudvagen-alla-nivaer-v3.md', 'ljudvagen', 'ljud_och_ljus/vad_ljud_ar'],
@@ -257,7 +259,7 @@ for (const [TX, KF, MP, SM = 'fall_kast_och_balans'] of [['II A', 'IV-A-Resulter
   // börjar med stor bokstav – det enda tillägget, och bara i VI
   // (kapitel 2, arbetsorder 33) sidan är en sökväg från roten, källan står i kallor/kap2/, och grundformsregeln gäller
   const KAPMAPP = SM.includes('/') ? SM : 'kraft_och_rorelse/' + SM, KAP = /^Kap2-/.test(KF) ? 'kap2' : 'kap3';
-  const VI = SM === 'ljud_och_ljus_repetition' || KAP === 'kap2', utanGF = s => VI ? s.replace(/\*([A-ZÅÄÖ][^*|]*)\|[^*]+\*/g, '*$1*') : s;
+  const VI = SM === 'ljud_och_ljus_repetition' || SM === 'universum_repetition' || KAP === 'kap2', utanGF = s => VI ? s.replace(/\*([A-ZÅÄÖ][^*|]*)\|[^*]+\*/g, '*$1*') : s;
   const r = las(path.join(__dirname, '..', 'kallor', KAP, KF)).map(utanGF), delar = {};
   let cur = null;
   for (const l of r) { const m = /^# (?:📘|📗|📕) (STANDARD|ENKEL|FÖRDJUPNING)/.exec(l);
@@ -277,7 +279,7 @@ for (const [TX, KF, MP, SM = 'fall_kast_och_balans'] of [['II A', 'IV-A-Resulter
       if ((m = /^## (.+?) \((numrerad|onumrerad)/.exec(l))) { slut(); ut.push(`AVSNITT ${m[1]} ${m[2]}`); continue; }
       if (l.startsWith('### ')) { slut(); ut.push('RUBRIK ' + l.slice(4)); continue; }
       if (l === 'Det här lär du dig:') { slut(); ut.push('UNDERRUBRIK Det här lär du dig'); continue; }
-      if (SM === 'ljud_och_ljus_repetition' && l === 'Det här repeterar du:') { slut(); ut.push('UNDERRUBRIK Det här repeterar du'); continue; }
+      if ((SM === 'ljud_och_ljus_repetition' || SM === 'universum_repetition') && l === 'Det här repeterar du:') { slut(); ut.push('UNDERRUBRIK Det här repeterar du'); continue; }
       if ((m = /^\[FORMEL: (.+)\]$/.exec(l))) { slut(); ut.push('FORMEL ' + m[1]); continue; }
       if (l.startsWith('[BILD')) { slut(); bilder.push(l); continue; }
       if (l.startsWith('- ')) { slut(); ut.push('PUNKT ' + l.slice(2)); continue; }

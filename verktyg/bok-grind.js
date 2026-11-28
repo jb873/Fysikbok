@@ -136,7 +136,8 @@ function delkapitel() {
 const STROM_MAPPAR = ['kraft_och_rorelse/tryck_arbete_och_maskiner/innehall', 'kraft_och_rorelse/ljud_och_ljus_repetition/innehall',
   'ljud_och_ljus/vad_ljud_ar/innehall', 'ljud_och_ljus/ljud_omkring_oss/innehall',   // kapitel 2, avsnitt I (arbetsorder 33) och II (34)
   'ljud_och_ljus/ljusets_vag/innehall',   // och III (arbetsorder 38)
-  'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall'];   // och IV (arbetsorder 40)
+  'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall',   // och IV (arbetsorder 40)
+  'kraft_och_rorelse/universum_repetition/innehall'];   // Kraft och rörelse V (arbetsorder 41)
 const STROM_KALLOR = { 'kraft_och_rorelse/ljud_och_ljus_repetition/innehall/ljud': 'VI-A-Repetition-Ljud-alla-nivaer-v4.md',
   'kraft_och_rorelse/ljud_och_ljus_repetition/innehall/ljus': 'VI-B-Repetition-Ljus-alla-nivaer-v3.md',
   // kapitel 2 (arbetsorder 33): källorna i kallor/kap2/
@@ -157,9 +158,12 @@ const STROM_KALLOR = { 'kraft_och_rorelse/ljud_och_ljus_repetition/innehall/ljud
   'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/ogat-och-synen': 'kap2/Kap2-IV-A-Ogat-och-synen-alla-nivaer-v2.md',
   'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/optiska-instrument': 'kap2/Kap2-IV-B-Optiska-instrument-alla-nivaer-v2.md',
   'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/farger': 'kap2/Kap2-IV-C-Farger-alla-nivaer-v3.md',
-  'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/elektromagnetiska-spektrumet': 'kap2/Kap2-IV-D-Elektromagnetiska-spektrumet-alla-nivaer-v3.md' };
+  'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/elektromagnetiska-spektrumet': 'kap2/Kap2-IV-D-Elektromagnetiska-spektrumet-alla-nivaer-v3.md',
+  // Kraft och rörelse V Repetition: universum (arbetsorder 41)
+  'kraft_och_rorelse/universum_repetition/innehall/universums-uppbyggnad': 'V-A-Repetition-Universums-uppbyggnad-alla-nivaer-v5.md',
+  'kraft_och_rorelse/universum_repetition/innehall/solsystemet-och-manniskan': 'V-B-Repetition-Solsystemet-och-manniskan-alla-nivaer-v3.md' };
 const VI_IN = 'kraft_och_rorelse/ljud_och_ljus_repetition/innehall/', K2_IN = 'ljud_och_ljus/vad_ljud_ar/innehall/', K2_II_IN = 'ljud_och_ljus/ljud_omkring_oss/innehall/',
-  K2_III_IN = 'ljud_och_ljus/ljusets_vag/innehall/', K2_IV_IN = 'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/';
+  K2_III_IN = 'ljud_och_ljus/ljusets_vag/innehall/', K2_IV_IN = 'ljud_och_ljus/ljus_vi_ser_och_inte_ser/innehall/', V_IN = 'kraft_och_rorelse/universum_repetition/innehall/';
 const STROM_FEL = [
   { namn: 'saknad grundform (VI)', fil: VI_IN + 'ljud/standard.js', fran: '*Tinnitus|tinnitus*', till: '*Tinnitus*', regel: /grundform/ },
   { namn: 'skiljetecken innanför markering (VI)', fil: VI_IN + 'ljud/standard.js', fran: 'kallas *eko*.', till: 'kallas *eko.*', regel: /skiljetecken/ },
@@ -184,7 +188,12 @@ const STROM_FEL = [
   { namn: 'saknad grundform (kap 2 IV)', fil: K2_IV_IN + 'ogat-och-synen/standard.js', fran: '*Stavar|stav*', till: '*Stavar*', regel: /grundform/ },
   { namn: 'skiljetecken innanför markering (kap 2 IV)', fil: K2_IV_IN + 'ogat-och-synen/standard.js', fran: 'kallas *ackommodation*.', till: 'kallas *ackommodation.*', regel: /skiljetecken/ },
   { namn: 'okänd figur (kap 2 IV)', fil: K2_IV_IN + 'farger/standard.js', fran: "lage: 'regnbage'", till: "lage: 'regnbagen'", regel: /figur/ },
-  { namn: 'felaktig id (kap 2 IV)', fil: K2_IV_IN + 'elektromagnetiska-spektrumet/enkel.js', fran: "id: 'infrarott'", till: "id: 'infra_rott'", regel: /\bid\b/ }
+  { namn: 'felaktig id (kap 2 IV)', fil: K2_IV_IN + 'elektromagnetiska-spektrumet/enkel.js', fran: "id: 'infrarott'", till: "id: 'infra_rott'", regel: /\bid\b/ },
+  // Kraft och rörelse V (arbetsorder 41): samma fyra fel i repetitionen Universum
+  { namn: 'saknad grundform (V)', fil: V_IN + 'universums-uppbyggnad/standard.js', fran: '*Big Bang|big bang*', till: '*Big Bang*', regel: /grundform/ },
+  { namn: 'skiljetecken innanför markering (V)', fil: V_IN + 'solsystemet-och-manniskan/standard.js', fran: '*dvärgplanet*', till: '*dvärgplanet,*', regel: /skiljetecken/ },
+  { namn: 'okänd figur (V)', fil: V_IN + 'solsystemet-och-manniskan/standard.js', fran: "lage: 'manfaser8'", till: "lage: 'manfaser'", regel: /figur/ },
+  { namn: 'felaktig id (V)', fil: V_IN + 'universums-uppbyggnad/enkel.js', fran: "id: 'big-bang'", till: "id: 'big_bang'", regel: /\bid\b/ }
 ];
 function stromFiler() {
   const ut = [];
@@ -219,7 +228,7 @@ function stromKoll(filer) {
         if ((s.match(/\*/g) || []).length % 2) f_(`udda antal * i ”${s.slice(0, 60)}…”`);
         for (const m of s.matchAll(/\*([^*]+)\*/g)) { const [ord, gf] = m[1].split('|');
           if (/^[.,;:!?]|[.,;:!?]$/.test(ord) || (gf && /[.,;:!?]$/.test(gf))) f_(`skiljetecken innanför markeringen: *${m[1]}*`);
-          if (!gf && /^[A-ZÅÄÖ]/.test(ord) && (x.mapp.startsWith(VI_IN) || x.mapp.startsWith(K2_IN) || x.mapp.startsWith(K2_II_IN) || x.mapp.startsWith(K2_III_IN) || x.mapp.startsWith(K2_IV_IN))) f_(`begreppet *${ord}* har stor bokstav men ingen grundform`); } }   // (bara VI: ordern; V A har namnet *Arkimedes princip*)
+          if (!gf && /^[A-ZÅÄÖ]/.test(ord) && (x.mapp.startsWith(VI_IN) || x.mapp.startsWith(K2_IN) || x.mapp.startsWith(K2_II_IN) || x.mapp.startsWith(K2_III_IN) || x.mapp.startsWith(K2_IV_IN) || x.mapp.startsWith(V_IN))) f_(`begreppet *${ord}* har stor bokstav men ingen grundform`); } }   // (bara VI: ordern; V A har namnet *Arkimedes princip*)
       for (const b of figurer) {
         if (!F[b.namn]) { f_(`okänd figur ”${b.namn}” (${b.id})`); continue; }
         try { const r = F[b.namn](b); if (!r || !/<svg/.test(typeof r === 'string' ? r : r.svg)) f_(`figuren ${b.id} (${b.namn}${b.lage ? ' ' + b.lage : ''}) ritar ingen svg`); }
@@ -254,7 +263,7 @@ const K3_ORDNING = [
   { nr: 'II', mapp: 'fall_kast_och_balans', titel: 'Fall, kast och balans' },
   { nr: 'III', mapp: 'tryck_arbete_och_maskiner', titel: 'Tryck, arbete och maskiner' },
   { nr: 'IV', mapp: 'materia_repetition', titel: 'Repetition', rad: 'Materia, atomen, densitet och värme.' },
-  { nr: 'V', mapp: null, titel: 'Repetition', rad: 'Universum.' },
+  { nr: 'V', mapp: 'universum_repetition', titel: 'Repetition', rad: 'Universum.' },   // (länk sedan arbetsorder 41)
   { nr: 'VI', mapp: 'ljud_och_ljus_repetition', titel: 'Repetition', rad: 'Ljud och ljus.' }
 ];
 const MATERIA_TEXTER = [['atomen', 'Atomen'], ['joner-isotoper-bindningar', 'Joner, isotoper och bindningar'], ['materia', 'Materia'],
@@ -272,9 +281,10 @@ const ORDNING_FEL = [
     till: "{ id: 'joner-isotoper-bindningar', titel: 'Joner, isotoper och bindningar' },\n    { id: 'atomen', titel: 'Atomen' },", regel: /materia_repetition: texterna/ },
   { namn: 'materia: en text saknas (kap 3)', fil: 'kraft_och_rorelse/materia_repetition/delkapitel.js',
     fran: ",\n    { id: 'varmespridning', titel: 'Värmespridning' }", till: '', regel: /materia_repetition: texterna/ },
-  { namn: 'kapitelindex: V inte tonat (kap 3)', fil: 'kraft_och_rorelse/index.html',
-    fran: '<span class="kapitel-kort dimmad" aria-disabled="true">\n          <span class="romersk">V</span>',
-    till: '<a class="kapitel-kort" href="universum_repetition/index.html">\n          <span class="romersk">V</span>', regel: /kapitelindex: kort 5/ },
+  // (arbetsorder 41: V är en länk; provet gör den tonad igen)
+  { namn: 'kapitelindex: V tonat (kap 3)', fil: 'kraft_och_rorelse/index.html',
+    fran: '<a class="kapitel-kort" href="universum_repetition/index.html">\n          <span class="romersk">V</span>',
+    till: '<span class="kapitel-kort dimmad" aria-disabled="true">\n          <span class="romersk">V</span>', regel: /kapitelindex: kort 5/ },
   { namn: 'kapitelindex: II och III i fel ordning (kap 3)', fil: 'kraft_och_rorelse/index.html',
     fran: '<span class="romersk">II</span>', till: '<span class="romersk">III</span>', regel: /kapitelindex: kort 2/ },
   { namn: 'kapitelindex: gamla raden under IV (kap 3)', fil: 'kraft_och_rorelse/index.html',
@@ -1078,11 +1088,11 @@ const FIGURKOLL = String.raw`const figurKoll = async () => {
       //    synfelen (B10), prismats ordning (B11), bara det röda ljuset till ögat (B12), spektrumets ordning (B13), två
       //    kolumner utan pilar (B14);
       //  - rörelsepilarna indigo och streckade; ingen text under 14 px, utanför figuren eller över en annan.
-      $$('.scen svg[data-ljud], .scen svg[data-ljus]').forEach(s => {
+      $$('.scen svg[data-ljud], .scen svg[data-ljus], .scen svg[data-universum]').forEach(s => {
         const id = s.closest('[data-post]').dataset.post;
         if (lj.has(id)) return;
         const bb = s.getBoundingClientRect(), vb = s.viewBox.baseVal, sk = Math.min(bb.width / vb.width, bb.height / vb.height);
-        const namn = s.dataset.ljud ? 'ljud' : 'ljus', lage = s.dataset.ljud || s.dataset.ljus, typ = namn + ' ' + lage, f_ = [];
+        const namn = s.dataset.ljud ? 'ljud' : s.dataset.universum ? 'universum' : 'ljus', lage = s.dataset.ljud || s.dataset.ljus || s.dataset.universum, typ = namn + ' ' + lage, f_ = [];
         const nara = (a, b, t) => Math.abs(a - b) <= (t == null ? 0.6 : t);
         const L_ = el => [el.x1.baseVal.value, el.y1.baseVal.value, el.x2.baseVal.value, el.y2.baseVal.value];
         const P_ = el => [...el.points].map(p => [p.x, p.y]);
@@ -1102,8 +1112,8 @@ const FIGURKOLL = String.raw`const figurKoll = async () => {
           for (let i = w; i < d.length - w; i++) if (d[i] > m * 1.04 && d.slice(i - w, i + w + 1).every(v => v <= d[i])) t.push(x0 + i);
           const dx = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b); return { toppar: t, lam: dx.length ? dx[Math.floor(dx.length / 2)] : NaN }; };
         // stegen
-        const FORLOPP = { 'ljus ogat-bild': 5, 'ljus stereo': 5, 'ljus mikroskop': 4, 'ljus kikare': 4, 'ljus spegelteleskop': 4, 'ljus prisma-steg': 4, 'ljus regnbage': 6, 'ljus fargade-skuggor': 4, 'ljus herschel': 4, 'ljus fluorescens': 4, 'ljus rontgen': 5, 'ljus se-tallrik': 5, 'ljus mus-tjuv': 3, 'ljus halkamera': 5, 'ljus fizeau': 5, 'ljus spegelbild-steg': 4, 'ljus reflex': 4, 'ljus stralkastare': 4, 'ljus hel-kropp': 4, 'ljus periskop': 4, 'ljus vagfront': 4, 'ljus penna-steg': 5, 'ljus pool': 5, 'ljus hagring': 5, 'ljus diamant': 4, 'ljus prisma-vander': 4, 'ljus linskant': 4, 'ljus verklig-bild': 5, 'ljus forstoringsglas': 6, 'ljud membran': 5, 'ljud resonans': 4, 'ljud ekolod': 5, 'ljud linjal': 4, 'ljud membran-hoger': 4, 'ljud fjader': 3, 'ljud vakuum': 4, 'ljud aska': 4, 'ljud orat-vag': 6, 'ljud gunga': 4, 'ljud stamgafflar': 4, 'ljud stamgaffel-bord': 4, 'ljud vinglas': 4, 'ljud eko-berg': 4, 'ljud ekolod-botten': 5, 'ljud ljudbang': 4, 'ljus spegelbild': 4, 'ljus brytning': 3, 'ljus penna': 4, 'ljus totalreflektion': 3, 'ljus ogat': 4, 'ljus farg': 3 };
-        const STRUKTUR = ['ljus ogat-delar', 'ljus ackommodation', 'ljus pupillen', 'ljus blinda-flacken', 'ljus synfel-fyra', 'ljus hornhinnan-vatten', 'ljus tappar', 'ljus lupp-vinkel', 'ljus prismakikare', 'ljus kamera', 'ljus oppningar', 'ljus synligt-band', 'ljus rod-yta', 'ljus rott-filter', 'ljus fargblandning', 'ljus solnedgang', 'ljus spektrallinjer', 'ljus em-spektrum', 'ljus foton-energi', 'ljus jonisering-grans', 'ljus laser-vagor', 'ljus dubbelspalt', 'ljus fotoeffekt', 'ljus tre-ytor', 'ljus skuggor', 'ljus solformorkelse', 'ljus reflektionslagen', 'ljus slat-skrovlig', 'ljus fonster', 'ljus buktiga-speglar', 'ljus vagspegel', 'ljus brytning-tva', 'ljus fisk', 'ljus glasskiva', 'ljus fiber', 'ljus linstyper', 'ljus tre-lagen', 'ljus konkav-lins', 'ljus halkamera-lins', 'ljus linsformel', 'ljud orat', 'ljus speglar', 'ljus linser', 'ljus spektrum', 'ljud vagtyper', 'ljud tva-modeller', 'ljud vagbegrepp', 'ljud horomraden', 'ljud hastigheter', 'ljud orat-delar', 'ljud huvud', 'ljud snacka',
+        const FORLOPP = { 'universum big-bang': 7, 'universum ballong': 3, 'universum livscykel': 9, 'universum passage': 4, 'universum polarsken': 4, 'universum kanon5': 5, 'ljus ogat-bild': 5, 'ljus stereo': 5, 'ljus mikroskop': 4, 'ljus kikare': 4, 'ljus spegelteleskop': 4, 'ljus prisma-steg': 4, 'ljus regnbage': 6, 'ljus fargade-skuggor': 4, 'ljus herschel': 4, 'ljus fluorescens': 4, 'ljus rontgen': 5, 'ljus se-tallrik': 5, 'ljus mus-tjuv': 3, 'ljus halkamera': 5, 'ljus fizeau': 5, 'ljus spegelbild-steg': 4, 'ljus reflex': 4, 'ljus stralkastare': 4, 'ljus hel-kropp': 4, 'ljus periskop': 4, 'ljus vagfront': 4, 'ljus penna-steg': 5, 'ljus pool': 5, 'ljus hagring': 5, 'ljus diamant': 4, 'ljus prisma-vander': 4, 'ljus linskant': 4, 'ljus verklig-bild': 5, 'ljus forstoringsglas': 6, 'ljud membran': 5, 'ljud resonans': 4, 'ljud ekolod': 5, 'ljud linjal': 4, 'ljud membran-hoger': 4, 'ljud fjader': 3, 'ljud vakuum': 4, 'ljud aska': 4, 'ljud orat-vag': 6, 'ljud gunga': 4, 'ljud stamgafflar': 4, 'ljud stamgaffel-bord': 4, 'ljud vinglas': 4, 'ljud eko-berg': 4, 'ljud ekolod-botten': 5, 'ljud ljudbang': 4, 'ljus spegelbild': 4, 'ljus brytning': 3, 'ljus penna': 4, 'ljus totalreflektion': 3, 'ljus ogat': 4, 'ljus farg': 3 };
+        const STRUKTUR = ['universum skalor', 'universum stjarna-balans', 'universum rotationskurva', 'universum vickar', 'universum planeter', 'universum varldsbilder', 'universum manfaser8', 'universum arstider4', 'universum solvinkel', 'universum jordens-skydd', 'universum formorkelser', 'universum tidvatten', 'universum raket', 'ljus ogat-delar', 'ljus ackommodation', 'ljus pupillen', 'ljus blinda-flacken', 'ljus synfel-fyra', 'ljus hornhinnan-vatten', 'ljus tappar', 'ljus lupp-vinkel', 'ljus prismakikare', 'ljus kamera', 'ljus oppningar', 'ljus synligt-band', 'ljus rod-yta', 'ljus rott-filter', 'ljus fargblandning', 'ljus solnedgang', 'ljus spektrallinjer', 'ljus em-spektrum', 'ljus foton-energi', 'ljus jonisering-grans', 'ljus laser-vagor', 'ljus dubbelspalt', 'ljus fotoeffekt', 'ljus tre-ytor', 'ljus skuggor', 'ljus solformorkelse', 'ljus reflektionslagen', 'ljus slat-skrovlig', 'ljus fonster', 'ljus buktiga-speglar', 'ljus vagspegel', 'ljus brytning-tva', 'ljus fisk', 'ljus glasskiva', 'ljus fiber', 'ljus linstyper', 'ljus tre-lagen', 'ljus konkav-lins', 'ljus halkamera-lins', 'ljus linsformel', 'ljud orat', 'ljus speglar', 'ljus linser', 'ljus spektrum', 'ljud vagtyper', 'ljud tva-modeller', 'ljud vagbegrepp', 'ljud horomraden', 'ljud hastigheter', 'ljud orat-delar', 'ljud huvud', 'ljud snacka',
           'ljud tonhojd-tid', 'ljud styrka-tid', 'ljud gitarrhals', 'ljud klang-tid', 'ljud strang-delar', 'ljud tonomfang', 'ljud flaskor', 'ljud doppler-centrum', 'ljud decibel', 'ljud exponering', 'ljud bullerbekampning', 'ljud avstandslagen', 'ljud audiogram'];
         const ringar = qa('g.fig-steg'), N = FORLOPP[typ];
         if (N) {
@@ -1133,6 +1143,9 @@ const FIGURKOLL = String.raw`const figurKoll = async () => {
         // rörelsepilarna: indigo och streckade
         const ind = (() => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'line'); t.style.stroke = 'var(--accent)'; s.appendChild(t); const v = getComputedStyle(t).stroke; t.remove(); return v; })();
         qa('line.fig-rorelse').forEach(l => { const c = getComputedStyle(l); if (c.stroke !== ind || c.strokeDasharray === 'none') f_.push('en rörelsepil är inte indigo och streckad'); });
+        // (arbetsorder 41) kraftpilarna i figurtypen universum är guld, som i hela kapitlet
+        if (namn === 'universum') { const gu = (() => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'line'); t.style.stroke = 'var(--accent-2-mork)'; s.appendChild(t); const v = getComputedStyle(t).stroke; t.remove(); return v; })();
+          qa('g.fig-u5-kraft line.fig-pil').forEach(l => { if (getComputedStyle(l).stroke !== gu) f_.push('en kraftpil är inte guld'); }); }
         const st = r => { const l = L_(q('line.fig-ljus-strale[data-roll="' + r + '"]') || { x1: { baseVal: { value: NaN } }, y1: { baseVal: { value: NaN } }, x2: { baseVal: { value: NaN } }, y2: { baseVal: { value: NaN } } }); return l; };
         const nV = +((q('.fig-ljus-data') || { dataset: {} }).dataset.n || 1.33);
         if (lage === 'membran') {
@@ -2085,6 +2098,215 @@ const FIGURKOLL = String.raw`const figurKoll = async () => {
           if (n('rott', 'g[data-elektron]')) f_.push('rött ljus ska inte slå loss några elektroner');
           if (!n('uv', 'g[data-elektron]')) f_.push('UV-ljus ska slå loss elektroner');
         // </IV-PROV>
+        // <V-PROV arbetsorder 41>
+        // ---- Kraft och rörelse V Repetition: universum (arbetsorder 41): figurtypen universum, mätt i elementen ----
+        } else if (namn === 'universum' && lage === 'skalor') {
+          const R = qa('g.fig-u5-rad').sort((a, b) => +a.dataset.rad - +b.dataset.rad), N = ['jorden', 'solsystemet', 'Vintergatan', 'Lokala gruppen', 'det observerbara universum'];
+          if (R.map(g => g.dataset.namn).join(' · ') !== N.join(' · ')) f_.push('raderna är ' + R.map(g => g.dataset.namn).join(' · ') + ', inte ' + N.join(' · '));
+          R.forEach(g => { if (!/km|ljus/.test(g.dataset.matt || '')) f_.push(g.dataset.namn + ' har inget längdmått'); });
+          const y = R.map(g => q('text', g).getBBox().y); if (y.some((v, i) => i && v <= y[i - 1])) f_.push('raderna står inte under varandra i ordning');
+          if (!R.length || !/ca 93 miljarder ljusår/.test(R[R.length - 1].dataset.matt)) f_.push('sista raden är inte ca 93 miljarder ljusår');
+          if (!q('g.fig-u5-solmarkor')) f_.push('solens läge i Vintergatan är inte markerat');
+        } else if (namn === 'universum' && lage === 'big-bang') {
+          const t = n => qa('text[data-steg-text="' + n + '"]').map(x => x.textContent).join(' ');
+          if (!/heliumkärnor/.test(t(3)) || /atom/.test(t(3))) f_.push('steg 3 säger inte heliumkärnor (bara)');
+          if (!/atomer/.test(t(4)) || /helium/.test(t(4))) f_.push('steg 4 säger inte atomer (bara)');
+          if (!/stjärnor/.test(t(6)) || !/galaxer/.test(t(7))) f_.push('stjärnorna och galaxerna står inte sist');
+          const x = qa('g.fig-steg').sort((a, b) => +a.dataset.steg - +b.dataset.steg).map(g => +g.dataset.cx);
+          if (x.some((v, i) => i && v <= x[i - 1])) f_.push('stegen går inte från vänster till höger i tidsordning');
+          if (!/inte i skala/.test(txt())) f_.push('tidslinjen är inte märkt "inte i skala"');
+        } else if (namn === 'universum' && lage === 'ballong') {
+          const Bl = qa('g.fig-u5-ballong').sort((a, b) => +a.dataset.ballong - +b.dataset.ballong);
+          if (Bl.length !== 2) f_.push(Bl.length + ' ballonger');
+          else {
+            const pr = g => qa('circle.fig-u5-prick', g).map(c => [(c.cx.baseVal.value - +g.dataset.cx) / +g.dataset.r, (c.cy.baseVal.value - +g.dataset.cy) / +g.dataset.r, c.dataset.prick]);
+            const p1 = pr(Bl[0]), p2 = pr(Bl[1]);
+            if (p1.length < 4 || p1.length !== p2.length) f_.push('prickarna: ' + p1.length + ' och ' + p2.length);
+            [p1, p2].forEach((p, i) => p.forEach(([u, v]) => { if (Math.hypot(u, v) > 0.95) f_.push('ballong ' + (i + 1) + ': en prick ligger utanför ytan'); }));
+            p1.forEach(([u, v, n], i) => { const m = p2.find(x => x[2] === n); if (!m || Math.abs(m[0] - u) > 0.02 || Math.abs(m[1] - v) > 0.02) f_.push('pricken ' + n + ' sitter inte på samma ställe på ytan i båda ballongerna'); });
+            const av = g => +q('line.fig-u5-matt-linje', g).dataset.avstand;
+            if (!(av(Bl[1]) > av(Bl[0]) * 1.3)) f_.push('avståndet mellan prickarna växer inte från steg 1 till steg 2');
+            if (Math.abs(av(Bl[1]) / av(Bl[0]) - +Bl[1].dataset.r / +Bl[0].dataset.r) > 0.03) f_.push('avståndet växer inte som ballongen');
+          }
+          const bort = qa('g.fig-u5-bort').map(g => +g.dataset.langd / +g.dataset.avstand);
+          if (bort.length < 4 || Math.max(...bort) - Math.min(...bort) > 0.01) f_.push('pilarna i steg 3 är inte längre ju längre bort pricken är');
+        } else if (namn === 'universum' && lage === 'livscykel') {
+          const R = qa('g.fig-steg').sort((a, b) => +a.dataset.steg - +b.dataset.steg), et = R.map(g => g.dataset.etikett).join(',');
+          if (et !== '1,2,3,4a,5a,6a,4b,5b,6b') f_.push('stegen är ' + et + ', inte 1, 2, 3, 4a–6a, 4b–6b');
+          const t = n => qa('text[data-steg-text="' + n + '"]').map(x => x.textContent).join(' ');
+          if (!/röd jätte/.test(t(4)) || !/vit/.test(t(6) + ' ') || !/dvärg/.test(t(6))) f_.push('övre vägen: röd jätte (4a) före vit dvärg (6a) stämmer inte');
+          if (!/supernova/.test(t(8)) || !/neutronstjärna/.test(t(9)) || !/svart hål/.test(t(9))) f_.push('nedre vägen: supernova (5b) före neutronstjärna eller svart hål (6b) stämmer inte');
+          if (R.length === 9) { const cy = g => +g.dataset.cy, cx = g => +g.dataset.cx;
+            if (!(Math.max(...R.slice(3, 6).map(cy)) < Math.min(...R.slice(6).map(cy)))) f_.push('den övre vägen står inte över den nedre');
+            [R.slice(3, 6), R.slice(6)].forEach((v, i) => { if (!(cx(v[0]) < cx(v[1]) && cx(v[1]) < cx(v[2]))) f_.push((i ? 'nedre' : 'övre') + ' vägen går inte från vänster till höger'); }); }
+          const gr = qa('text').find(x => x.textContent === 'mer än ca 8 gånger solens massa'), vO = q('g[data-vag="ovre"]'), vN = q('g[data-vag="nedre"]');
+          if (!gr || !vO || !vN) f_.push('gränsen "ca 8 gånger solens massa" saknas');
+          else { const y = gr.getBBox().y; if (!(y > +vO.dataset.y && y < +vN.dataset.y)) f_.push('gränsen står inte vid den nedre vägen'); }
+        } else if (namn === 'universum' && lage === 'passage') {
+          const k = q('polyline.fig-u5-ljuskurva'), p = P_(k), base = Math.min(...p.map(x => x[1])), dj = +k.dataset.djup;
+          const dip = []; let i0 = -1;
+          p.forEach((x, i) => { const ned = x[1] > base + dj * 0.5; if (ned && i0 < 0) i0 = i; if ((!ned || i === p.length - 1) && i0 >= 0) { const d = p.slice(i0, i); dip.push([(d[0][0] + d[d.length - 1][0]) / 2, Math.max(...d.map(z => z[1])) - base]); i0 = -1; } });
+          if (dip.length < 3) f_.push(dip.length + ' dippar, minst tre');
+          else { if (Math.max(...dip.map(d => d[1])) - Math.min(...dip.map(d => d[1])) > 0.5) f_.push('dipparna är inte lika djupa');
+            const dx = dip.slice(1).map((d, i) => d[0] - dip[i][0]); if (Math.max(...dx) - Math.min(...dx) > 1) f_.push('dipparna har inte lika långt mellan (' + dx.map(v => v.toFixed(0)).join(', ') + ')'); }
+          const o = q('g.fig-u5-oga'), bp = q('line.fig-u5-banplan'), st = q('circle[data-stjarna]');
+          if (!o || !bp || !q('circle.fig-oga-iris', o) || !nara(q('circle.fig-oga-iris', o).cy.baseVal.value, L_(bp)[1], 0.6) || !nara(L_(bp)[1], L_(bp)[3], 0.1) || !nara(L_(bp)[1], st.cy.baseVal.value, 0.6)) f_.push('ögat ligger inte i planetbanans plan');
+          const pl = qa('circle[data-lage]'), fr = pl.find(c => c.dataset.lage === 'framfor');
+          if (!fr || Math.abs(fr.cx.baseVal.value - st.cx.baseVal.value) > st.r.baseVal.value) f_.push('planeten passerar inte framför stjärnan');
+        } else if (namn === 'universum' && lage === 'stjarna-balans') {
+          const R = qa('rect.fig-u5-ruta').map(r => [r.x.baseVal.value, r.y.baseVal.value, r.x.baseVal.value + r.width.baseVal.value, r.y.baseVal.value + r.height.baseVal.value, r.dataset.ruta]);
+          if (R.length !== 2 || !(R[0][2] < R[1][0] || R[1][2] < R[0][0] || R[0][3] < R[1][1] || R[1][3] < R[0][1])) f_.push('rutorna är inte åtskilda');
+          const kr = n => { const g = q('g.fig-u5-kraft[data-kraft="' + n + '"]'); return g ? L_(q('line.fig-pil', g)).concat([g]) : null; };
+          const gr = kr('gravitationen'), tu = kr('tryck-utat'), re = kr('resulterande');
+          const inne = (l, r) => r && [l[0], l[2]].every(x => x >= r[0] && x <= r[2]) && [l[1], l[3]].every(y => y >= r[1] && y <= r[3]);
+          if (!gr || !tu) f_.push('kraftpilarna på gasbiten saknas');
+          else {
+            const lg = Math.hypot(gr[2] - gr[0], gr[3] - gr[1]), lt = Math.hypot(tu[2] - tu[0], tu[3] - tu[1]);
+            if (Math.abs(lg - lt) > 0.6) f_.push('gravitationen och den resulterande tryckkraften är inte lika långa (' + lg.toFixed(1) + ' / ' + lt.toFixed(1) + ')');
+            if (ak(rikt(gr), rikt(tu)) > 1 || (rikt(gr)[0] * rikt(tu)[0] + rikt(gr)[1] * rikt(tu)[1]) > 0) f_.push('krafterna på gasbiten är inte motriktade');
+            const c = q('circle.fig-u5-genomskarning'), cx = c.cx.baseVal.value, cy = c.cy.baseVal.value;
+            if (Math.hypot(gr[2] - cx, gr[3] - cy) >= Math.hypot(gr[0] - cx, gr[1] - cy)) f_.push('gravitationen pekar inte mot stjärnans mitt');
+            const r1 = R.find(r => r[4] === 'stjarnan'); if (!inne(gr, r1) || !inne(tu, r1)) f_.push('krafterna på gasbiten står inte i stjärnans ruta');
+          }
+          const tp = n => { const g = q('g.fig-u5-tryck[data-tryck="' + n + '"]'); if (!g) return NaN; const l = L_(q('line.fig-pil', g)); return Math.hypot(l[2] - l[0], l[3] - l[1]); };
+          if (!(tp('inifran') > tp('utifran') + 4)) f_.push('tryckpilen inifrån är inte större än den utifrån');
+          const r2 = R.find(r => r[4] === 'forstorad'); if (!re || !inne(re, r2) || !(re[2] > re[0])) f_.push('den resulterande tryckkraften utåt saknas i förstoringen');
+          if (qa('g.fig-u5-tryck line.fig-pil').some(l => { const r = l.getBBox(); return !r2 || r.x < r2[0] || r.x + r.width > r2[2]; })) f_.push('tryckpilarna står inte i förstoringens ruta');
+        } else if (namn === 'universum' && lage === 'rotationskurva') {
+          const u = P_(q('polyline[data-kurva="uppmatt"]')), e = P_(q('polyline[data-kurva="forvantad"]')), x0 = u[0][0], x1 = u[u.length - 1][0];
+          const del = (p, a, b) => p.filter(z => z[0] >= x0 + a * (x1 - x0) && z[0] <= x0 + b * (x1 - x0)).map(z => z[1]);
+          const ys = u.map(z => z[1]), hh = Math.max(...ys) - Math.min(...ys), sista = del(u, 0.6, 1);
+          if (Math.max(...sista) - Math.min(...sista) > hh * 0.03) f_.push('"uppmätt" ligger inte kvar på samma höjd långt ut');
+          const es = del(e, 0.5, 1); if (es.some((y, i) => i && y < es[i - 1] - 0.01) || !(es[es.length - 1] - Math.min(...e.map(z => z[1])) > hh * 0.2)) f_.push('"förväntat utifrån den vanliga materian" sjunker inte långt ut');
+          if (getComputedStyle(q('polyline[data-kurva="forvantad"]')).strokeDasharray === 'none') f_.push('den förväntade kurvan är inte streckad');
+          ['uppmätt', 'förväntat utifrån den', 'vanliga materian', 'mörk materia behövs'].forEach(t => { if (!qa('text').some(x => x.textContent === t)) f_.push('texten "' + t + '" saknas'); });
+        } else if (namn === 'universum' && lage === 'vickar') {
+          const K = qa('g.fig-u5-kraft').map(g => [L_(q('line.fig-pil', g)), g.dataset.pa, g.dataset.fran.split(',').map(Number), g.dataset.till.split(',').map(Number)]);
+          const fo = n => { const c = q('circle[data-foremal="' + n + '"]'); return c ? [c.cx.baseVal.value, c.cy.baseVal.value, c.r.baseVal.value] : null; };
+          const S = fo('stjarnan'), Pl = fo('planeten'), T = q('g.fig-u5-tyngdpunkt');
+          if (K.length !== 2) f_.push(K.length + ' kraftpilar');
+          else {
+            const lg = K.map(k => Math.hypot(k[3][0] - k[2][0], k[3][1] - k[2][1]));
+            if (Math.abs(lg[0] - lg[1]) > 0.6) f_.push('pilarna är inte lika långa (' + lg.map(v => v.toFixed(1)).join(' / ') + ')');
+            K.forEach(([, pa, a, b]) => { const eget = pa === 'stjarnan' ? S : Pl, andra = pa === 'stjarnan' ? Pl : S;
+              if (!eget || Math.hypot(a[0] - eget[0], a[1] - eget[1]) > eget[2]) f_.push('pilen på ' + pa + ' börjar inte på ' + pa);
+              else if (ak([b[0] - a[0], b[1] - a[1]], [andra[0] - a[0], andra[1] - a[1]]) > 1 || ((b[0] - a[0]) * (andra[0] - a[0]) + (b[1] - a[1]) * (andra[1] - a[1])) < 0) f_.push('pilen på ' + pa + ' pekar inte mot det andra föremålet'); });
+          }
+          if (!T || !S || !Pl) f_.push('tyngdpunkten saknas');
+          else { const tx = +T.dataset.x, ty = +T.dataset.y; if (!(Math.hypot(tx - S[0], ty - S[1]) < Math.hypot(tx - Pl[0], ty - Pl[1]))) f_.push('tyngdpunkten ligger inte närmare stjärnan');
+            if (avst(tx, ty, [S[0], S[1], Pl[0], Pl[1]]) > 0.6) f_.push('tyngdpunkten ligger inte på linjen mellan stjärnan och planeten'); }
+        } else if (namn === 'universum' && lage === 'planeter') {
+          const N = ['Merkurius', 'Venus', 'Jorden', 'Mars', 'Jupiter', 'Saturnus', 'Uranus', 'Neptunus'];
+          const P = qa('circle[data-planet]').sort((a, b) => +a.dataset.cx - +b.dataset.cx);
+          if (P.map(c => c.dataset.planet).join(',') !== N.join(',')) f_.push('planeterna står i ordningen ' + P.map(c => c.dataset.planet).join(', '));
+          const k = P.map(c => +c.dataset.r / +c.dataset.diameter), k0 = k.find((_, i) => P[i] && P[i].dataset.planet === 'Jupiter');
+          P.forEach((c, i) => { if (Math.abs(k[i] / k0 - 1) > 0.03) f_.push(c.dataset.planet + ' är inte i samma skala som Jupiter'); if (Math.abs(c.r.baseVal.value - Math.max(+c.dataset.r, 1.4)) > 0.2) f_.push(c.dataset.planet + ' är inte ritad så stor som den säger'); });
+          const r = n => { const c = P.find(x => x.dataset.planet === n); return c ? c.r.baseVal.value : NaN; };
+          if (!(r('Jupiter') > Math.max(...N.filter(n => n !== 'Jupiter').map(r)))) f_.push('Jupiter är inte störst');
+          if (!(Math.abs(r('Uranus') - r('Neptunus')) / r('Uranus') < 0.06)) f_.push('Uranus och Neptunus är inte nästan lika stora');
+          N.forEach(n => { if (!qa('text').some(t => t.textContent === n)) f_.push(n + ' saknar namn'); });
+        } else if (namn === 'universum' && lage === 'varldsbilder') {
+          const V = n => q('g[data-varldsbild="' + n + '"]'), ord = g => qa('[data-kropp]', g).sort((a, b) => +a.dataset.rBana - +b.dataset.rBana).map(c => c.dataset.kropp).join(',');
+          if (!V('geocentrisk') || V('geocentrisk').dataset.mitt !== 'jorden' || ord(V('geocentrisk')) !== 'månen,Merkurius,Venus,solen,Mars,Jupiter,Saturnus') f_.push('den geocentriska världsbilden stämmer inte: ' + (V('geocentrisk') ? ord(V('geocentrisk')) : '–'));
+          if (!V('heliocentrisk') || V('heliocentrisk').dataset.mitt !== 'solen' || ord(V('heliocentrisk')) !== 'Merkurius,Venus,jorden,Mars,Jupiter,Saturnus') f_.push('den heliocentriska världsbilden stämmer inte: ' + (V('heliocentrisk') ? ord(V('heliocentrisk')) : '–'));
+          if (!V('geocentrisk') || !q('path.fig-u5-stjarnsymbol', V('geocentrisk'))) f_.push('stjärnorna ytterst saknas i den geocentriska');
+        } else if (namn === 'universum' && lage === 'manfaser8') {
+          const M = qa('g.fig-mane');
+          if (M.length !== 8) f_.push(M.length + ' lägen');
+          M.forEach(g => { const x = +g.dataset.x, b = q('path.fig-mane-ljus', g).getBBox(); if (!(b.x + b.width <= x + 0.6 && b.x < x - 4)) f_.push('läget ' + g.dataset.vinkel + '°: den belysta halvan är inte vänd mot solen'); });
+          const sol = qa('line.fig-ljus-strale[data-roll="solljus"]').map(L_); if (!sol.length || sol.some(l => !(l[2] > l[0]) || !nara(l[1], l[3], 0.1))) f_.push('solljuset kommer inte från vänster');
+          const T = qa('g.fig-u5-fasnamn').map(g => txt(g)).join(' | ');
+          ['nymåne', 'växande skära', 'första kvarteret (halvmåne)', 'växande', 'fullmåne', 'avtagande', 'sista kvarteret (halvmåne)', 'avtagande skära'].forEach(n => { if (!T.split(' | ').includes(n)) f_.push('fasen "' + n + '" saknar namn'); });
+        } else if (namn === 'universum' && lage === 'arstider4') {
+          const A = qa('line.fig-u5-jordaxel').map(L_);
+          if (A.length !== 4) f_.push(A.length + ' lägen');
+          const v = A.map(l => Math.atan2(l[2] - l[0], -(l[3] - l[1])) * 180 / Math.PI);
+          if (v.some(x => Math.abs(x - v[0]) > 0.3)) f_.push('jordaxeln lutar inte lika mycket åt samma håll i alla fyra lägena (' + v.map(x => x.toFixed(1)).join(' / ') + ')');
+          if (v.length && Math.abs(Math.abs(v[0]) - 23.5) > 0.5) f_.push('jordaxeln lutar ' + v[0].toFixed(1) + '°, inte 23,5°');
+          const so = qa('g.fig-u5-arstid').find(g => g.dataset.namn === 'sommarsolstånd'), sol = q('circle.fig-u5-sol');
+          if (so && sol && A.length) { const l = L_(q('line.fig-u5-jordaxel', so)), top = l[1] < l[3] ? [l[0], l[1]] : [l[2], l[3]], mitt = [(l[0] + l[2]) / 2, (l[1] + l[3]) / 2], mot = [sol.cx.baseVal.value - mitt[0], sol.cy.baseVal.value - mitt[1]];
+            if (!((top[0] - mitt[0]) * mot[0] + (top[1] - mitt[1]) * mot[1] > 0)) f_.push('vid sommarsolståndet lutar norra halvklotet inte mot solen'); }
+        } else if (namn === 'universum' && lage === 'solvinkel') {
+          const P = n => q('g.fig-u5-knippe[data-panel="' + n + '"]'), bredd = g => { const S = qa('line.fig-ljus-strale', g).map(L_); if (S.length < 2) return NaN; const a = S[0], b = S[S.length - 1]; return avst(b[0], b[1], a); };
+          const br = ['rakt', 'snett'].map(n => bredd(P(n)));
+          if (!(Math.abs(br[0] - br[1]) <= 0.6)) f_.push('knippena är inte lika breda mätt vinkelrätt mot strålarna (' + br.map(v => v.toFixed(1)).join(' / ') + ')');
+          const yt = ['rakt', 'snett'].map(n => { const l = L_(q('line.fig-u5-belyst', P(n))); return Math.hypot(l[2] - l[0], l[3] - l[1]); });
+          if (!(yt[1] > yt[0] * 1.2)) f_.push('den belysta ytan är inte större vid snett ljus');
+          ['rakt', 'snett'].forEach(n => { const g = P(n), l = L_(q('line.fig-u5-belyst', g)), S = qa('line.fig-ljus-strale', g).map(L_);
+            if (S.some(s => !nara(s[3], l[1], 0.6) || s[2] < Math.min(l[0], l[2]) - 0.6 || s[2] > Math.max(l[0], l[2]) + 0.6)) f_.push(n + ': strålarna slutar inte på den belysta ytan'); });
+        } else if (namn === 'universum' && lage === 'jordens-skydd') {
+          const J = q('g.fig-u5-jordklot[data-jorden]'), cx = +J.dataset.cx, cy = +J.dataset.cy, rA = +q('circle.fig-u5-atmosfar').dataset.r;
+          const uv = q('polyline[data-roll="uv"]'), a = uv.dataset.fran.split(',').map(Number), b = uv.dataset.till.split(',').map(Number);
+          if (P_(uv).some(p => avst(p[0], p[1], [a[0], a[1], b[0], b[1]]) > 6)) f_.push('UV går inte rakt');
+          if (Math.abs(Math.hypot(b[0] - cx, b[1] - cy) - rA) > 3) f_.push('UV slutar inte i atmosfären');
+          const fl = qa('polyline.fig-u5-faltlinje[data-sida="sol"]').flatMap(P_), xmin = Math.min(...fl.map(p => p[0]));
+          if (!(a[0] < xmin)) f_.push('UV går inte genom magnetfältet');
+          if (getComputedStyle(uv).strokeDasharray === 'none') f_.push('UV är inte streckad');
+          const ms = P_(qa('polyline.fig-u5-faltlinje[data-sida="sol"]').slice(-1)[0] || uv), mp = Math.min(...ms.map(p => cx - p[0]));
+          qa('polyline.fig-u5-solvind').forEach(v => { const p = P_(v), rmin = Math.min(...p.map(z => Math.hypot(z[0] - cx, z[1] - cy))), ys = p.map(z => z[1]);
+            if (rmin < rA + 10) f_.push('solvindens partiklar når atmosfären'); if (Math.max(...ys) - Math.min(...ys) < 8) f_.push('solvindens partiklar böjs inte av'); });
+          const so = qa('polyline.fig-u5-faltlinje[data-sida="sol"]').map(P_), bo = qa('polyline.fig-u5-faltlinje[data-sida="bort"]').map(P_);
+          if (!(so.length && bo.length && Math.max(...so.flatMap(p => p.map(z => cx - z[0]))) < Math.max(...bo.flatMap(p => p.map(z => z[0] - cx))))) f_.push('magnetfältet är inte sammantryckt på solsidan och utdraget på bortsidan');
+        } else if (namn === 'universum' && lage === 'polarsken') {
+          const b = q('polyline.fig-u5-partikelbana'), L = +b.dataset.faltlinje, r0 = +b.dataset.r0, cx = +b.dataset.cx, cy = +b.dataset.cy, p = P_(b).slice(1);
+          const fel_ = p.map(z => { const dx = z[0] - cx, dy = cy - z[1], r = Math.hypot(dx, dy), s2 = (dx * dx) / (r * r); return Math.abs(r - L * r0 * s2); });
+          if (Math.max(...fel_) > 1.5) f_.push('partiklarna följer inte magnetfältets linje (' + Math.max(...fel_).toFixed(1) + ')');
+          const e = p[p.length - 1], pol = Math.atan2(Math.abs(e[0] - cx), cy - e[1]) * 180 / Math.PI;
+          if (!(pol < 35)) f_.push('partiklarna når inte områdena kring polerna (' + pol.toFixed(0) + '° från polen)');
+          if (!q('path.fig-u5-norrsken')) f_.push('ljuset kring polerna saknas');
+        } else if (namn === 'universum' && lage === 'formorkelser') {
+          const F = n => q('g[data-formorkelse="' + n + '"]');
+          ['mane', 'sol'].forEach(n => { const g = F(n); if (!g) { f_.push('förmörkelsen ' + n + ' saknas'); return; }
+            const yc = +g.dataset.yc, K = qa('[data-kropp]', g).map(e => [e.dataset.kropp, +e.dataset.x, +e.dataset.r, e.tagName === 'circle' ? e.cy.baseVal.value : +e.dataset.cy]);
+            if (K.some(k => !nara(k[3], yc, 0.6))) f_.push(n + ': solen, jorden och månen ligger inte på en rak linje');
+            if (!q('polygon[data-skugga="karn"]', g) || !q('polygon[data-skugga="halv"]', g)) f_.push(n + ': kärnskugga och halvskugga finns inte båda');
+            const sp = q('polygon[data-skugga="karn"]', g), tip = sp ? +sp.dataset.spets : NaN, mitt = K.find(k => k[1] === Math.min(...K.map(z => z[1]))), mal = K.find(k => k !== mitt);
+            if (n === 'mane') { if (!(mitt[0] === 'jorden' && mal[0] === 'manen')) f_.push('månförmörkelse: jorden står inte i mitten');
+              const pts = P_(sp), w = x => { const [a, t, c] = pts; return x <= a[0] ? Infinity : Math.abs((t[1] - a[1]) * (t[0] - x) / (t[0] - a[0])); };
+              if (!(mal[1] < tip && mal[2] <= w(mal[1]) + 0.5)) f_.push('månförmörkelse: månen ligger inte i jordens kärnskugga'); }
+            else { if (!(mitt[0] === 'manen' && mal[0] === 'jorden')) f_.push('solförmörkelse: månen står inte i mitten');
+              if (!(tip >= mal[1] - mal[2] - 0.5)) f_.push('solförmörkelse: månens kärnskugga når inte jorden');
+              const pts = P_(sp), a = pts[0], t = pts[1], x = mal[1] - mal[2], w = Math.abs((t[1] - a[1]) * (t[0] - x) / (t[0] - a[0]));
+              if (!(w < mal[2] / 2)) f_.push('solförmörkelse: kärnskuggan täcker mer än en liten del av jorden'); } });
+          if (qa('line.fig-ljus-strale').length < 4) f_.push('solljuset som strålar saknas');
+        } else if (namn === 'universum' && lage === 'kanon5') {
+          const B5 = qa('polyline[data-bana]').sort((a, b) => +a.dataset.bana - +b.dataset.bana), b0 = B5[0];
+          if (B5.length !== 5) f_.push(B5.length + ' banor');
+          else {
+            const cx = +b0.dataset.cx, cy = +b0.dataset.cy, R = +b0.dataset.R, r0 = +b0.dataset.r0, r = p => Math.hypot(p[0] - cx, p[1] - cy), vk = p => (Math.atan2(p[0] - cx, cy - p[1]) * 180 / Math.PI + 360) % 360;
+            const P = B5.map(P_), slut = P.map(p => p[p.length - 1]);
+            [0, 1].forEach(i => { if (Math.abs(r(slut[i]) - R) > 3) f_.push('bana ' + (i + 1) + ' landar inte på jorden'); });
+            if (!(vk(slut[1]) > vk(slut[0]) + 5)) f_.push('bana 2 landar inte längre bort än bana 1');
+            if (P[2].some(p => Math.abs(r(p) - r0) > 1)) f_.push('bana 3 är inte en cirkel runt jorden');
+            if (!(vk(slut[2]) > 340)) f_.push('bana 3 går inte runt hela jorden');
+            const r4 = P[3].map(r); if (!(Math.abs(Math.min(...r4) - r0) < 1 && Math.max(...r4) > r0 + 8)) f_.push('bana 4 är inte en ellips utanför cirkeln');
+            const r5 = P[4].map(r); if (!(r5[r5.length - 1] > Math.max(...r4) && r5.slice(20).every((x, i, v) => !i || x >= v[i - 1] - 0.01))) f_.push('bana 5 lämnar inte jorden');
+          }
+          if (!/luftmotståndet/.test(txt()) || !/bortses från/.test(txt())) f_.push('figuren är inte märkt "luftmotståndet bortses från"');
+        } else if (namn === 'universum' && lage === 'tidvatten') {
+          const K = n => { const g = q('g.fig-u5-kraft[data-kraft="' + n + '"]'); if (!g) return null; const l = L_(q('line.fig-pil', g)); return { l: +g.dataset.langd, d: +g.dataset.avstand, a: g.dataset.fran.split(',').map(Number), b: g.dataset.till.split(',').map(Number) }; };
+          const n_ = K('narmast'), m_ = K('mitt'), b_ = K('bortre');
+          if (!n_ || !m_ || !b_) f_.push('tre kraftpilar saknas');
+          else {
+            const lr = k => Math.hypot(k.b[0] - k.a[0], k.b[1] - k.a[1]);
+            if (!(lr(n_) > lr(m_) && lr(m_) > lr(b_))) f_.push('pilarna är inte längst närmast månen och kortast på bortre sidan');
+            [n_, m_, b_].forEach(k => { if (Math.abs(lr(k) * k.d * k.d - lr(m_) * m_.d * m_.d) / (lr(m_) * m_.d * m_.d) > 0.02) f_.push('pilarnas längd följer inte 1/avståndet²'); });
+            const M = q('circle[data-mane]'); if (M && [n_, m_, b_].some(k => !(k.b[0] > k.a[0]) || !nara(k.a[1], M.cy.baseVal.value, 0.6))) f_.push('pilarna pekar inte mot månen längs mittlinjen');
+          }
+          const v = q('ellipse.fig-u5-vatten'), E = q('circle.fig-u5-land');
+          if (!v || !E || !nara(v.cx.baseVal.value, E.cx.baseVal.value, 0.6) || !(v.rx.baseVal.value > v.ry.baseVal.value + 8)) f_.push('upphöjningarna finns inte på båda sidor');
+        } else if (namn === 'universum' && lage === 'raket') {
+          const K = qa('g.fig-u5-kraft').map(g => [g.dataset.pa, g.dataset.fran.split(',').map(Number), g.dataset.till.split(',').map(Number)]);
+          if (K.length !== 2) f_.push(K.length + ' kraftpilar');
+          else {
+            const lg = K.map(k => Math.hypot(k[2][0] - k[1][0], k[2][1] - k[1][1]));
+            if (Math.abs(lg[0] - lg[1]) > 0.6) f_.push('pilarna är inte lika långa (' + lg.map(v => v.toFixed(1)).join(' / ') + ')');
+            const d = K.map(k => [k[2][0] - k[1][0], k[2][1] - k[1][1]]); if (ak(d[0], d[1]) > 1 || d[0][0] * d[1][0] + d[0][1] * d[1][1] > 0) f_.push('pilarna är inte motriktade');
+            const bb = n => q('[data-foremal="' + n + '"]').getBBox(), i_ = (p, b) => p[0] >= b.x && p[0] <= b.x + b.width && p[1] >= b.y && p[1] <= b.y + b.height;
+            K.forEach(([pa, a]) => { const andra = pa === 'raketen' ? 'gaserna' : 'raketen'; if (!i_(a, bb(pa)) || i_(a, bb(andra))) f_.push('pilen på ' + pa + ' börjar inte på ' + pa); });
+            if (K.map(k => k[0]).sort().join() !== 'gaserna,raketen') f_.push('pilarna verkar inte på två olika föremål');
+          }
+        // </V-PROV>
         } else if (lage === 'foremal') {
           const pA = q('g[data-panel="absorberar"]'), pR = q('g[data-panel="reflekterar"]'), pG = q('g[data-panel="genom"]');
           const ia = L_(q('line[data-roll="in"]', pA)), box = q('rect.fig-ljus-svart', pA), bx = box.x.baseVal.value, by = box.y.baseVal.value;
@@ -3728,7 +3950,7 @@ const KAPITEL = [
   { mapp: 'ljud_och_ljus', nr: 'II', titel: 'Ljud och ljus', avsnitt: ['vad_ljud_ar', 'ljud_omkring_oss', 'ljusets_vag', 'ljus_vi_ser_och_inte_ser'], alla: 'I II III IV' },
   // Kraft och rörelse (arbetsorder 39, 2026-11-26): kraftavsnitten I–III först, sedan repetitionerna IV Materia, V
   // Universum (tonat, finns inte än: null) och VI Ljud och ljus. Mappnamnen är kvar från den gamla ordningen.
-  { mapp: 'kraft_och_rorelse', nr: 'III', titel: 'Kraft och rörelse', avsnitt: ['rorelse_och_kraft', 'fall_kast_och_balans', 'tryck_arbete_och_maskiner', 'materia_repetition', null, 'ljud_och_ljus_repetition'],
+  { mapp: 'kraft_och_rorelse', nr: 'III', titel: 'Kraft och rörelse', avsnitt: ['rorelse_och_kraft', 'fall_kast_och_balans', 'tryck_arbete_och_maskiner', 'materia_repetition', 'universum_repetition', 'ljud_och_ljus_repetition'],
     alla: 'I II III IV V VI', ordning: 'I Rörelse och kraft · II Fall, kast och balans · III Tryck, arbete och maskiner · IV Repetition · V Repetition · VI Repetition' }
 ];
 const STARTSIDANS_KAPITEL = 'I Materia och universum · II Ljud och ljus · III Kraft och rörelse';
@@ -4150,7 +4372,7 @@ async function jamforWebben(lista) {
     const bas = ordningKoll(filer);
     if (!NEGATIV) {
       gront = gront && !bas.length;
-      console.log(`${bas.length ? 'RÖTT ' : 'GRÖNT'}  Kraft och rörelse, avsnittens ordning: atomen_repetition borta och ingen länk dit, materia_repetition med fem texter (Atomen först), kapitelindexet I–VI med V tonat, nummer som kortets siffra (alla kapitel), startsidans rad`);
+      console.log(`${bas.length ? 'RÖTT ' : 'GRÖNT'}  Kraft och rörelse, avsnittens ordning: atomen_repetition borta och ingen länk dit, materia_repetition med fem texter (Atomen först), kapitelindexet I–VI, alla sex korten länkar (V sedan arbetsorder 41), nummer som kortets siffra (alla kapitel), startsidans rad`);
       bas.forEach(f => console.log(`       ✗ ${f}`));
     } else for (const x of ORDNING_FEL.filter(x => !NEGATIV_BARA || x.namn.includes(NEGATIV_BARA))) {
       const finns = rel => (!!x.finns && x.finns.startsWith(rel)) || fs.existsSync(path.join(ROT, rel));

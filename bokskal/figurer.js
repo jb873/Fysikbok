@@ -49,6 +49,9 @@
  *                       ljudvågor i partikel- och vågmodellen (VI A, se nedan)
  *   ljus                lage: 'foremal' | 'reflektion' | 'spegelbild' | 'speglar' | 'brytning' | 'penna' | 'totalreflektion' |
  *                       'linser' | 'ogat' | 'synfel' | 'prisma' | 'farg' | 'spektrum' | 'jamforelse' – ljusstrålar (VI B, se nedan)
+ *   universum           lage: 'skalor' | 'big-bang' | 'ballong' | 'livscykel' | 'passage' | 'stjarna-balans' | 'rotationskurva' |
+ *                       'vickar' | 'planeter' | 'varldsbilder' | 'manfaser8' | 'arstider4' | 'solvinkel' | 'jordens-skydd' |
+ *                       'polarsken' | 'formorkelser' | 'kanon5' | 'tidvatten' | 'raket' – universum och solsystemet (V, se nedan)
  *
  * Figurerna ritas ungefär i textspaltens bredd (440 enheter), så att texten i dem blir läsbar (≈ 14–17 px).
  * Hela partiklar ritas i neutral sandfärg, som i filmernas modeller (bok.py: ATOM). En ny sorts figur är en ny
@@ -5087,5 +5090,446 @@
     } else fel('ljus: okänt läge ”' + lage + '”');
     return { svg: ljudSvg(B, H, s, 'ljus', lage, nSteg, struktur), beskrivning: d.beskrivning || beskr };
   });
+  // <V-UNIVERSUM arbetsorder 41>
+  /* ---------- Universum (Kraft och rörelse V Repetition: universum, arbetsorder 41, 2026-11-26) ----------
+   * En ny figurtyp, ritad som ljud och ljus (VI): text 19 enheter, förlopp med numrerade steg ("börja här", en kort mening
+   * intill), strukturer bara namn, och varje figur skriver sina mått i elementen (data-*), så att grinden mäter det figuren
+   * påstår (verktyg/bok-grind.js, figurKoll: lj, svg[data-universum]).
+   *   universum, lage: A 'skalor' (A1) | 'big-bang' (A2, steg 1–7) | 'ballong' (A3, steg 1–3) | 'livscykel' (A4, steg 1–3,
+   *     4a–6a, 4b–6b) | 'passage' (A5, steg 1–4) | 'stjarna-balans' (A7) | 'rotationskurva' (A8) | 'vickar' (A9);
+   *     B 'planeter' (B1) | 'varldsbilder' (B3) | 'manfaser8' (B4) | 'arstider4' (B5) | 'solvinkel' (B6) | 'jordens-skydd'
+   *     (B7) | 'polarsken' (B8, steg 1–4) | 'formorkelser' (B9) | 'kanon5' (B10, steg 1–5) | 'tidvatten' (B11) | 'raket' (B12).
+   *   A6 och B2 är tabeller (blocktypen tabell). Data: bara lage, bildtext? och beskrivning?.
+   * Färgerna (ordern): kraftpilar guld (pil, som i hela kapitlet), solljus som strålar #c2410c (fig-ljus-strale), UV som en
+   * streckad violett våg (som IV D4), himlakropparna i neutrala toner. Det som inte är i skala säger bildtexten. */
+  Bok.figur('universum', d => {
+    const lage = d.lage || fel('universum behöver lage: skalor, big-bang, ballong, livscykel, passage, stjarna-balans, rotationskurva, vickar, planeter, varldsbilder, manfaser8, arstider4, solvinkel, jordens-skydd, polarsken, formorkelser, kanon5, tidvatten eller raket');
+    const B = 440;
+    let s = '', H, beskr, nSteg = 0, struktur = false;
+    const C = (x, y, r, k, data = '') => `<circle class="${k}" ${data} cx="${f(x)}" cy="${f(y)}" r="${f(r)}"/>`;
+    const kraft5 = (a, b, data = '') => `<g class="fig-u5-kraft" ${data} data-fran="${f(a[0])},${f(a[1])}" data-till="${f(b[0])},${f(b[1])}">${pil(a[0], a[1], b[0], b[1], 9)}</g>`;
+    const kText = (x, y, t, k = 'fig-mitt') => LT(x, y, t, k + ' fig-kast-pil-text fig-halo');
+    const sol5 = (a, b, data = '', sp = true) => strale(a[0], a[1], b[0], b[1], data, 'fig-u5-solljus', sp);
+    const tunnPil = (a, b, k = '', data = '') => riktPil(a[0], a[1], b[0], b[1], k, data);
+    // en våg längs en linje (UV: streckad violett), amplitud och våglängd i elementet
+    const vag5 = (a, b, amp, lam, k, data = '') => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]], p = [];
+      for (let t = 0; t <= L + 0.01; t += 1.5) { const w = amp * Math.sin(2 * Math.PI * t / lam); p.push(f(a[0] + u[0] * t + n[0] * w) + ',' + f(a[1] + u[1] * t + n[1] * w)); }
+      return `<polyline class="${k}" ${data} data-fran="${f(a[0])},${f(a[1])}" data-till="${f(b[0])},${f(b[1])}" points="${p.join(' ')}"/>`; };
+    // ett steg med en egen etikett i ringen (4a, 5b …): data-steg är ordningstalet, data-etikett det som står i ringen
+    const stegE = (n, et, x, y, rr, sida = 1) => `<g class="fig-steg" data-steg="${n}" data-etikett="${et}" data-cx="${f(x)}" data-cy="${f(y)}"><circle class="fig-steg-ring" cx="${f(x)}" cy="${f(y)}" r="14"/>` +
+      `<text x="${f(x)}" y="${f(y + 6.5)}" class="fig-text fig-kast-text fig-mitt fig-steg-nr fig-u5-etikett">${et}</text></g>` + [].concat(rr).map((r, i) => {
+        const tx = sida > 0 ? x + 20 : sida < 0 ? x - 20 : x, ty = sida ? y + 6.5 + i * LRAD : y + 36 + i * LRAD;
+        return `<text x="${f(tx)}" y="${f(ty)}" class="fig-text fig-kast-text ${sida > 0 ? 'fig-vanster' : sida < 0 ? 'fig-hoger' : 'fig-mitt'} fig-steg-text fig-halo" data-steg-text="${n}">${esc(r)}</text>`; }).join('');
+    const stjarna = (x, y, r, k = 'fig-u5-stjarna', data = '') => C(x, y, r, k, data);
+    const galax = (x, y, rx, ry, vr = 0, data = '') => { let g = `<g class="fig-u5-galax" ${data} transform="rotate(${vr} ${f(x)} ${f(y)})"><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}"/>`;
+      [0, 180].forEach(a0 => { const p = []; for (let t = 0; t <= 1.001; t += 0.05) { const a = (a0 + t * 300) * GR, r = 0.18 + 0.8 * t; p.push(f(x + rx * r * Math.cos(a)) + ',' + f(y + ry * r * Math.sin(a))); }
+        g += `<polyline class="fig-u5-arm" points="${p.join(' ')}"/>`; });
+      return g + C(x, y, Math.min(rx, ry) * 0.22, 'fig-u5-karna') + '</g>'; };
+    // jorden med natthalvan bort från solen (u: riktningen mot solen)
+    const jorden5 = (x, y, r, u = null, data = '') => { let g = `<g class="fig-u5-jordklot" ${data} data-cx="${f(x)}" data-cy="${f(y)}" data-r="${f(r)}">` + C(x, y, r, 'fig-jorden');
+      if (u) { const p = Array.from({ length: 19 }, (_, i) => { const b = Math.atan2(-u[1], -u[0]) - Math.PI / 2 + i * Math.PI / 18; return f(x + r * Math.cos(b)) + ',' + f(y + r * Math.sin(b)); }); g += `<polygon class="fig-jorden-natt" points="${p.join(' ')}"/>`; }
+      return g + '</g>'; };
+    const manen5 = (x, y, r, data = '') => C(x, y, r, 'fig-u5-manen', data);
+
+    if (lage === 'skalor') {
+      // A1: fem rader under varandra, från jorden till det observerbara universum; en ritning, namnet och storleken
+      struktur = true;
+      const R = [['jorden', ['12 700 km']], ['solsystemet', ['ca 4 ljustimmar från solen till Neptunus']], ['Vintergatan', ['ca 100 000 ljusår']],
+        ['Lokala gruppen', ['ca 10 miljoner ljusår']], ['det observerbara universum', ['ca 93 miljarder ljusår']]];
+      let y0 = 6;
+      R.forEach(([namn, matt], i) => {
+        const h = 56, cy = y0 + 26, cx = 40;
+        let g = `<g class="fig-u5-rad" data-rad="${i}" data-namn="${namn}" data-matt="${matt.join(' ')}">`;
+        if (i === 0) g += jorden5(cx, cy, 15);
+        else if (i === 1) { g += C(cx - 6, cy, 6, 'fig-u5-sol'); [11, 18, 25, 33].forEach((rx, j) => { g += `<ellipse class="fig-u5-bana" cx="${f(cx - 6)}" cy="${f(cy)}" rx="${rx}" ry="${f(rx * 0.5)}"/>` + C(cx - 6 + rx * Math.cos((40 + j * 70) * GR), cy + rx * 0.5 * Math.sin((40 + j * 70) * GR), j > 1 ? 3.4 : 2.4, 'fig-u5-planet'); }); }
+        else if (i === 2) { g += galax(cx, cy, 34, 20, -12) + `<g class="fig-u5-solmarkor" data-x="${f(cx + 17)}" data-y="${f(cy + 6)}">` + C(cx + 17, cy + 6, 5.5, 'fig-u5-markor') + C(cx + 17, cy + 6, 1.8, 'fig-u5-markor-prick') + '</g>'; }
+        else if (i === 3) { g += galax(cx - 16, cy - 6, 15, 8, -20) + galax(cx + 18, cy + 8, 17, 9, 25); [[cx - 30, cy + 14], [cx + 2, cy - 16], [cx + 32, cy - 10], [cx - 4, cy + 18]].forEach(p => { g += C(p[0], p[1], 2.4, 'fig-u5-dvarggalax'); }); }
+        else { const r = slump(41); for (let k = 0; k < 9; k++) { const a = r() * 6.3, rr = 8 + (r() + 0.5) * 16, hx = cx + rr * Math.cos(a) * 1.5, hy = cy + rr * Math.sin(a) * 0.9;
+          for (let m = 0; m < 5; m++) g += C(hx + r() * 7, hy + r() * 5, 1.4, 'fig-u5-dvarggalax'); } }
+        g += LT(80, y0 + 21, namn, 'fig-vanster fig-u5-namn') + matt.map((m, j) => LT(80, y0 + 47 + j * LRAD, m, 'fig-vanster fig-u5-matt')).join('') + '</g>';
+        if (i === 2) g += C(330, y0 + 16, 5.5, 'fig-u5-markor') + C(330, y0 + 16, 1.8, 'fig-u5-markor-prick') + LT(342, y0 + 22, 'solen', 'fig-vanster fig-u5-matt');
+        if (i) s += `<line class="fig-u5-skiljelinje" x1="8" y1="${f(y0 - 3)}" x2="432" y2="${f(y0 - 3)}"/>`;
+        s += g; y0 += h;
+      });
+      H = y0 + 2;
+      beskr = 'Fem rader under varandra, från det minsta till det största. Jorden, 12 700 km. Solsystemet med solen och planeterna, ca 4 ljustimmar från solen till Neptunus. ' +
+        'Vintergatan, en spiralgalax, ca 100 000 ljusår, med solens läge markerat. Lokala gruppen med Vintergatan, Andromedagalaxen och mindre galaxer, ca 10 miljoner ljusår. ' +
+        'Det observerbara universum med många galaxhopar, ca 93 miljarder ljusår.';
+    } else if (lage === 'big-bang') {
+      // A2: en tidslinje snett nedåt åt höger, sju steg i tidsordning, inte i skala
+      const T = [['13,8 miljarder år sedan: utvidgas'], ['första sekunden: protoner, neutroner'], ['några minuter: heliumkärnor'], ['380 000 år: atomer, fritt ljus'],
+        ['den mörka tiden: gasmoln'], ['100–200 miljoner år: stjärnor'], ['första miljarden år: galaxer']];
+      const P = T.map((_, i) => [26 + i * 17, 54 + i * 32]);
+      s += `<g class="fig-u5-tidslinje" data-skala="inte"><line x1="${f(P[0][0] - 10)}" y1="${f(P[0][1] - 19)}" x2="${f(P[6][0] + 8)}" y2="${f(P[6][1] + 30)}"/></g>` + tunnPil([P[6][0] + 5, P[6][1] + 22], [P[6][0] + 9, P[6][1] + 32], 'fig-u5-tidpil');
+      s += LT(432, 24, 'tidslinjen är inte i skala', 'fig-hoger fig-u5-matt');
+      s += borjaHar(10, 26, 'fig-vanster');
+      T.forEach((t, i) => { s += steg(i + 1, P[i][0], P[i][1], t, 1); });
+      nSteg = 7; H = P[6][1] + 36;
+      beskr = 'Big Bang till de första galaxerna i sju steg längs en tidslinje, som inte är i skala. 1: för 13,8 miljarder år sedan är universum extremt varmt och tätt och börjar utvidgas. ' +
+        '2: under första sekunden bildas protoner och neutroner. 3: efter några minuter bildar protoner och neutroner heliumkärnor; vätekärnorna är ensamma protoner. ' +
+        '4: efter ca 380 000 år bildas de första atomerna och ljuset kan färdas fritt. 5: under den mörka tiden drar gravitationen ihop gasen till moln. ' +
+        '6: efter ca 100–200 miljoner år tros de första stjärnorna tändas. 7: under den första miljarden år bildas de första galaxerna.';
+    } else if (lage === 'ballong') {
+      // A3: samma prickar på en liten och en stor ballong (ytan skalas med radien); avståndet mellan två prickar utmärkt;
+      // i steg 3 pilar från en prick: alla flyttar sig bort, och pilens längd växer med avståndet
+      const PR = [[-0.55, -0.35], [0.05, -0.6], [0.5, -0.15], [-0.2, 0.15], [0.3, 0.45], [-0.6, 0.35], [0.62, 0.3]], A = 0, Bp = 2;
+      const ballong = (cx, cy, r, nr) => { let g = `<g class="fig-u5-ballong" data-ballong="${nr}" data-cx="${f(cx)}" data-cy="${f(cy)}" data-r="${f(r)}">` + C(cx, cy, r, 'fig-u5-ballongyta') +
+        `<path class="fig-u5-knut" d="M${f(cx - 5)} ${f(cy + r + 7)} L${f(cx)} ${f(cy + r - 1)} L${f(cx + 5)} ${f(cy + r + 7)} Z"/>`;
+        PR.forEach((p, i) => { g += C(cx + p[0] * r, cy + p[1] * r, 4.2, 'fig-u5-prick', `data-prick="${i}" data-u="${p[0]}" data-v="${p[1]}"`); });
+        const a = [cx + PR[A][0] * r, cy + PR[A][1] * r], b = [cx + PR[Bp][0] * r, cy + PR[Bp][1] * r];
+        g += `<line class="fig-u5-matt-linje" data-avstand="${f(Math.hypot(b[0] - a[0], b[1] - a[1]))}" x1="${f(a[0])}" y1="${f(a[1] - 9)}" x2="${f(b[0])}" y2="${f(b[1] - 9)}"/>`;
+        return g + '</g>'; };
+      const c1 = [80, 124], r1 = 46, c2 = [300, 124], r2 = 90;
+      s += ballong(c1[0], c1[1], r1, 1) + ballong(c2[0], c2[1], r2, 2);
+      s += tunnPil([136, 124], [196, 124], 'fig-u5-tunn');
+      // steg 3: från pricken 3 (mitt på den stora ballongen) pilar ut till de andra, längd ∝ avståndet
+      const O = [c2[0] + PR[3][0] * r2, c2[1] + PR[3][1] * r2];
+      PR.forEach((p, i) => { if (i === 3) return; const q = [c2[0] + p[0] * r2, c2[1] + p[1] * r2], dx = q[0] - O[0], dy = q[1] - O[1], k = 0.28;
+        s += tunnPil([q[0] + dx * 0.06, q[1] + dy * 0.06], [q[0] + dx * (0.06 + k), q[1] + dy * (0.06 + k)], 'fig-u5-bort', `data-bort="${i}" data-avstand="${f(Math.hypot(dx, dy))}" data-langd="${f(Math.hypot(dx, dy) * k)}"`); });
+      s += C(O[0], O[1], 6.5, 'fig-u5-prick-vald');
+      s += borjaHar(6, 22, 'fig-vanster') + steg(1, 22, 46, ['prickar på ytan'], 1);
+      s += steg(2, 166, 150, ['blåses upp'], 0);
+      s += steg(3, 300, 236, ['alla flyttar sig bort'], 0);
+      nSteg = 3; H = 280;
+      beskr = 'Ballongmodellen i tre steg. 1: en ballong med prickar som föreställer galaxer, och avståndet mellan två prickar är utmärkt. 2: ballongen blåses upp, och alla avstånd blir större. ' +
+        '3: från en prick ser det ut som om alla andra flyttar sig bort, och de som är längst bort flyttar sig snabbast: pilarna är längre ju längre bort pricken är.';
+    } else if (lage === 'livscykel') {
+      // A4: den gemensamma början (1–3) i en kolumn till vänster, sedan två vägar åt höger: den övre (stjärnor som solen)
+      // 4a–6a och den nedre (mer än ca 8 gånger solens massa) 4b–6b. Ringen till vänster om föremålet, namnet under det.
+      const xK = 58, yK = [40, 128, 214], yO = 58, yN = 194, xO = [170, 276, 384], xN = [160, 262, 372];
+      const namn = (x, y, n, rr) => [].concat(rr).map((r, i) => `<text x="${f(x)}" y="${f(y + i * LRAD)}" class="fig-text fig-kast-text fig-mitt fig-steg-text fig-halo" data-steg-text="${n}">${esc(r)}</text>`).join('');
+      const ring = (n, et, x, y) => `<g class="fig-steg" data-steg="${n}" data-etikett="${et}" data-cx="${f(x)}" data-cy="${f(y)}"><circle class="fig-steg-ring" cx="${f(x)}" cy="${f(y)}" r="14"/>` +
+        `<text x="${f(x)}" y="${f(y + 6.5)}" class="fig-text fig-kast-text fig-mitt fig-steg-nr fig-u5-etikett">${et}</text></g>`;
+      const etapp = (n, et, x, y, rr, obj, dy = 44) => obj + ring(n, et, x - 38, y) + namn(x, y + dy, n, rr);
+      // den gemensamma början
+      s += etapp(1, '1', xK, yK[0], ['nebulosa'], `<path class="fig-u5-moln" d="M${xK - 24} ${yK[0] + 4} q4 -14 16 -10 q10 -12 20 0 q14 -2 10 12 q2 10 -12 8 q-10 8 -20 0 q-16 2 -14 -10 Z"/>`, 40);
+      s += etapp(2, '2', xK, yK[1], ['tänds'], stjarna(xK, yK[1], 9, 'fig-u5-stjarna fig-u5-ung'), 38);
+      s += etapp(3, '3', xK, yK[2], ['lyser stabilt'], stjarna(xK, yK[2], 14, 'fig-u5-stjarna'), 42);
+      s += tunnPil([xK, yK[0] + 20], [xK, yK[1] - 26], 'fig-u5-tunn') + tunnPil([xK, yK[1] + 30], [xK, yK[2] - 30], 'fig-u5-tunn');
+      // förgreningen: från stjärnan till båda vägarna
+      s += `<path class="fig-u5-gren" d="M${xK + 18} ${yK[2]} H100 V${yO}"/><path class="fig-u5-gren" d="M100 ${yN} V${yK[2]}"/>` + tunnPil([100, yO], [xO[0] - 54, yO], 'fig-u5-tunn') + tunnPil([100, yN], [xN[0] - 54, yN], 'fig-u5-tunn');
+      s += `<g class="fig-u5-vag" data-vag="ovre" data-y="${yO}">` +
+        etapp(4, '4a', xO[0], yO, ['röd jätte'], stjarna(xO[0], yO, 20, 'fig-u5-rodjatte')) +
+        etapp(5, '5a', xO[1], yO, ['planetarisk', 'nebulosa'], C(xO[1], yO, 16, 'fig-u5-planneb') + C(xO[1], yO, 3.5, 'fig-u5-vitdvarg')) +
+        etapp(6, '6a', xO[2], yO, ['vit dvärg'], C(xO[2], yO, 5, 'fig-u5-vitdvarg')) +
+        tunnPil([xO[0] + 24, yO], [xO[1] - 54, yO], 'fig-u5-tunn') + tunnPil([xO[1] + 20, yO], [xO[2] - 54, yO], 'fig-u5-tunn') + '</g>';
+      s += `<g class="fig-u5-vag" data-vag="nedre" data-y="${yN}">` +
+        etapp(7, '4b', xN[0], yN, ['röd', 'superjätte'], stjarna(xN[0], yN, 24, 'fig-u5-superjatte'), 46) +
+        etapp(8, '5b', xN[1], yN, ['supernova'], `<path class="fig-u5-supernova" d="${Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8, r = i % 2 ? 8 : 20; return (i ? 'L' : 'M') + f(xN[1] + r * Math.cos(a)) + ' ' + f(yN + r * Math.sin(a)); }).join(' ')} Z"/>`, 46) +
+        etapp(9, '6b', xN[2], yN, ['neutronstjärna', 'eller svart hål'], C(xN[2] - 14, yN, 4, 'fig-u5-neutron') + C(xN[2] + 16, yN, 9, 'fig-u5-svarthal'), 46) +
+        tunnPil([xN[0] + 28, yN], [xN[1] - 54, yN], 'fig-u5-tunn') + tunnPil([xN[1] + 24, yN], [xN[2] - 54, yN], 'fig-u5-tunn') + '</g>';
+      s += LT(xO[0] - 40, 20, 'som solen', 'fig-vanster fig-u5-matt fig-halo') + LT(436, yN - 38, 'mer än ca 8 gånger solens massa', 'fig-hoger fig-u5-matt fig-halo');
+      s += borjaHar(4, 20, 'fig-vanster');
+      nSteg = 9; H = yN + 46 + LRAD + 8;
+      beskr = 'En stjärnas livscykel i steg, med en gemensam början och två vägar. 1: en nebulosa. 2: gravitationen drar ihop gasen, fusionen startar och stjärnan tänds. 3: stjärnan lyser stabilt. ' +
+        'Den övre vägen, stjärnor som solen: 4a: en röd jätte, 5a: de yttre lagren blåses av som en planetarisk nebulosa, 6a: kvar blir en vit dvärg. ' +
+        'Den nedre vägen, stjärnor med mer än ca 8 gånger solens massa: 4b: en röd superjätte, 5b: kärnan störtar ihop och stjärnan exploderar ofta som en supernova, 6b: kvar blir en neutronstjärna eller ett svart hål.';
+    } else if (lage === 'passage') {
+      // A5: stjärnan och planeten i tre lägen överst (planeten går från vänster till höger framför stjärnan), ögat till vänster i
+      // banans plan; under, stjärnans ljus mot tiden med tre lika dippar med lika långt mellan
+      const yS = 70, xS = 236, rS = 40, yB = 168, x0 = 46, x1 = 424, dj = 14, per = 116, X2 = xS, dips = [X2 - per, X2, X2 + per], bw = 30, yA = yB + 40;
+      s += `<line class="fig-u5-banplan" data-y="${yS}" x1="70" y1="${yS}" x2="420" y2="${yS}"/>`;
+      s += `<g class="fig-u5-oga" data-y="${yS}">` + ogaFig(30, yS, 1) + '</g>';
+      s += stjarna(xS, yS, rS, 'fig-u5-stjarna', `data-stjarna=""`);
+      const PL = [[xS - per / 2 - 6, 'fore'], [xS, 'framfor'], [xS + per / 2 + 6, 'efter']];
+      PL.forEach(([x, n]) => { s += C(x, yS, 7, 'fig-u5-planet-mork', `data-lage="${n}" data-x="${f(x)}"`); });
+      // ljuskurvan
+      s += `<g class="fig-u5-axel"><line x1="${x0}" y1="${yA}" x2="${x1}" y2="${yA}"/><line x1="${x0}" y1="${yA}" x2="${x0}" y2="${yB - 34}"/></g>` +
+        tunnPil([x1 - 10, yA], [x1 + 6, yA], 'fig-u5-axelpil') + tunnPil([x0, yB - 26], [x0, yB - 42], 'fig-u5-axelpil');
+      s += LT(x1 + 4, yA + 26, 'tid', 'fig-hoger fig-u5-matt') + LT(x0 + 10, yB - 30, 'stjärnans ljus', 'fig-vanster fig-u5-matt');
+      const yv = x => { for (const c of dips) { const dx = Math.abs(x - c); if (dx < bw / 2) return yB + dj; if (dx < bw / 2 + 8) return yB + dj * (1 - (dx - bw / 2) / 8); } return yB; };
+      const pts = []; for (let x = x0 + 4; x <= x1 - 14; x += 1) pts.push(f(x) + ',' + f(yv(x)));
+      s += `<polyline class="fig-u5-ljuskurva" data-dippar="${dips.map(f).join(',')}" data-djup="${dj}" points="${pts.join(' ')}"/>`;
+      PL.forEach(([x]) => { s += `<line class="fig-u5-hjalplinje" x1="${f(x)}" y1="${yS + 12}" x2="${f(x)}" y2="${f(yv(x) - 4)}"/>`; });
+      s += borjaHar(110, 20, 'fig-mitt') + steg(1, PL[0][0], 42, ['bredvid'], -1);
+      s += steg(2, xS + 30, 16, ['framför:', 'lite mindre ljus'], 1);
+      s += steg(3, PL[2][0] + 16, yS + 30, ['har passerat'], 1);
+      s += steg(4, dips[2], yA + 26, ['samma dipp varje varv'], -1);
+      nSteg = 4; H = yA + 48;
+      beskr = 'Passagemetoden i fyra steg. Överst en stjärna och en planet i tre lägen; ett öga till vänster tittar från sidan, i planetbanans plan. Under ett diagram över stjärnans ljus mot tiden. ' +
+        '1: planeten är bredvid stjärnan, och ljuset är oförändrat. 2: planeten passerar framför stjärnan och skymmer en liten del av ljuset, så kurvan går ned lite. 3: planeten har passerat, och ljuset är som förut. ' +
+        '4: samma dipp kommer igen varje gång planeten har gått ett varv; diagrammet visar tre lika dippar med lika långt mellan.';
+    } else if (lage === 'stjarna-balans') {
+      // A7: två åtskilda rutor. Vänster: stjärnan i genomskärning, gasbiten halvvägs ut med gravitationen inåt och den
+      // resulterande tryckkraften utåt, lika långa. Höger: gasbiten förstorad med trycket inifrån (större) och utifrån (mindre).
+      struktur = true;
+      const R1 = [6, 30, 206, 226], R2 = [228, 30, 206, 226], cx = 96, cy = 132, rS = 82, gx = cx + rS / 2, L = 46;
+      s += `<rect class="fig-u5-ruta" data-ruta="stjarnan" x="${R1[0]}" y="${R1[1]}" width="${R1[2]}" height="${R1[3]}" rx="6"/><rect class="fig-u5-ruta" data-ruta="forstorad" x="${R2[0]}" y="${R2[1]}" width="${R2[2]}" height="${R2[3]}" rx="6"/>`;
+      s += stjarna(cx, cy, rS, 'fig-u5-stjarna fig-u5-genomskarning') + C(cx, cy, 2.5, 'fig-u5-mitt');
+      s += `<rect class="fig-u5-gasbit" x="${f(gx - 6)}" y="${f(cy - 6)}" width="12" height="12"/>`;
+      s += kraft5([gx - 6, cy], [gx - 6 - L, cy], 'data-kraft="gravitationen" data-ruta="stjarnan"') + kraft5([gx + 6, cy], [gx + 6 + L, cy], 'data-kraft="tryck-utat" data-ruta="stjarnan"');
+      s += kText(gx - 30, cy - 50, 'gravitationen') + kText(gx + 26, cy + 30, 'resulterande') + kText(gx + 26, cy + 56, 'tryckkraft');
+      s += `<line class="fig-u5-hjalplinje" x1="${f(gx - 30)}" y1="${f(cy - 44)}" x2="${f(gx - 30)}" y2="${f(cy - 6)}"/>`;
+      s += LT(R1[0] + R1[2] / 2, 22, 'resulterande kraft = 0', 'fig-mitt fig-u5-matt');
+      // förstoringen
+      const bx = 330, by = 132, a = 30;
+      s += `<rect class="fig-u5-gasbit fig-u5-stor" x="${bx - a}" y="${by - a}" width="${2 * a}" height="${2 * a}"/>`;
+      s += `<g class="fig-u5-tryck" data-tryck="inifran" data-langd="44">${pil(bx - a - 46, by - 12, bx - a - 2, by - 12, 7, 'fig-u5-tryckpil')}</g>`;
+      s += `<g class="fig-u5-tryck" data-tryck="utifran" data-langd="22">${pil(bx + a + 24, by - 12, bx + a + 2, by - 12, 7, 'fig-u5-tryckpil')}</g>`;
+      s += kraft5([bx, by + 14], [bx + 22 + 36, by + 14], 'data-kraft="resulterande" data-ruta="forstorad"');
+      s += LT(R2[0] + R2[2] / 2, R2[1] + 30, 'trycket är högre inåt', 'fig-mitt');
+      s += LT(R2[0] + 10, by + a + 34, '← mot mitten', 'fig-vanster fig-u5-matt');
+      s += kText(R2[0] + R2[2] / 2, by + a + 62, 'resulterande', 'fig-mitt') + kText(R2[0] + R2[2] / 2, by + a + 88, 'tryckkraft utåt', 'fig-mitt');
+      H = 262;
+      beskr = 'Två rutor. Till vänster en stjärna i genomskärning med en liten bit gas halvvägs ut. På gasbiten två lika långa kraftpilar: gravitationen inåt mot mitten och den resulterande tryckkraften utåt. Den resulterande kraften är 0. ' +
+        'Till höger samma gasbit förstorad: gasen innanför trycker utåt med en större pil, gasen utanför trycker inåt med en mindre. Trycket är högre inåt, och det ger en resulterande tryckkraft utåt.';
+    } else if (lage === 'rotationskurva') {
+      // A8: farten mot avståndet från galaxens mitt. Uppmätt: stiger och ligger kvar. Förväntat utifrån den vanliga materian:
+      // stiger och sjunker (som 1/√r långt ut). Skillnaden skuggad: mörk materia behövs.
+      struktur = true;
+      const x0 = 44, y0 = 244, W = 380, Hh = 196, X = r => x0 + r / 10 * W, Y = v => y0 - v / 1.25 * Hh;
+      const vu = r => 1 - Math.exp(-r / 0.9), ve = r => vu(r) / Math.pow(1 + (r / 2.4) ** 2, 0.25);
+      const pu = [], pe = [], yta = [];
+      for (let r = 0; r <= 10.001; r += 0.1) { pu.push(f(X(r)) + ',' + f(Y(vu(r)))); pe.push(f(X(r)) + ',' + f(Y(ve(r)))); }
+      for (let r = 2.2; r <= 10.001; r += 0.1) yta.push(f(X(r)) + ',' + f(Y(vu(r))));
+      for (let r = 10; r >= 2.199; r -= 0.1) yta.push(f(X(r)) + ',' + f(Y(ve(r))));
+      s += `<polygon class="fig-u5-morkyta" points="${yta.join(' ')}"/>`;
+      s += `<g class="fig-u5-axel"><line x1="${x0}" y1="${y0}" x2="${x0 + W + 4}" y2="${y0}"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 - Hh - 14}"/></g>` +
+        tunnPil([x0 + W - 4, y0], [x0 + W + 12, y0], 'fig-u5-axelpil') + tunnPil([x0, y0 - Hh - 6], [x0, y0 - Hh - 22], 'fig-u5-axelpil');
+      s += `<polyline class="fig-u5-kurva-forvantad" data-kurva="forvantad" points="${pe.join(' ')}"/><polyline class="fig-u5-kurva-uppmatt" data-kurva="uppmatt" points="${pu.join(' ')}"/>`;
+      s += LT(x0 + 12, y0 - Hh - 6, 'fart', 'fig-vanster fig-u5-matt') + LT(x0 + W + 10, y0 + 28, 'avstånd från galaxens mitt', 'fig-hoger fig-u5-matt');
+      s += LT(X(7.2), Y(vu(7.2)) - 14, 'uppmätt', 'fig-mitt fig-halo');
+      s += LT(X(6.6), Y(ve(6.6)) + 40, 'förväntat utifrån den', 'fig-mitt fig-halo') + LT(X(6.6), Y(ve(6.6)) + 66, 'vanliga materian', 'fig-mitt fig-halo');
+      s += LT(X(4.6), Y((vu(4.6) + ve(4.6)) / 2) + 7, 'mörk materia behövs', 'fig-mitt fig-halo fig-u5-mork-text');
+      H = y0 + 36;
+      beskr = 'Ett diagram över hur fort stjärnorna i en galax rör sig. Vågrätt avståndet från galaxens mitt, lodrätt farten. Den heldragna kurvan, uppmätt, stiger och ligger sedan kvar på samma höjd långt ut. ' +
+        'Den streckade kurvan, förväntat utifrån den vanliga materian, stiger och sjunker sedan långt ut. Ytan mellan kurvorna är markerad: där behövs mörk materia.';
+    } else if (lage === 'vickar') {
+      // A9: sedd uppifrån. Den gemensamma tyngdpunkten (krysset) ligger närmare stjärnan; planeten går i en stor bana och
+      // stjärnan i en liten (förstorad). Två lika långa guldpilar, var och en på det föremål som påverkas.
+      struktur = true;
+      const T = [190, 136], ds = 30, dp = 128, S = [T[0] - ds, T[1]], P = [T[0] + dp, T[1]], rs = 24, rp = 8, L = 54;
+      s += C(T[0], T[1], dp, 'fig-u5-bana', 'data-bana="planeten"') + C(T[0], T[1], ds, 'fig-u5-bana fig-u5-bana-liten', 'data-bana="stjarnan"');
+      s += stjarna(S[0], S[1], rs, 'fig-u5-stjarna', `data-foremal="stjarnan" data-cx="${S[0]}" data-cy="${S[1]}" data-r="${rs}"`) + C(P[0], P[1], rp, 'fig-u5-planet-mork', `data-foremal="planeten" data-cx="${P[0]}" data-cy="${P[1]}" data-r="${rp}"`);
+      s += kraft5(S, [S[0] + L, S[1]], 'data-kraft="kraft" data-pa="stjarnan"') + kraft5(P, [P[0] - L, P[1]], 'data-kraft="motkraft" data-pa="planeten"');
+      const kryss = k => `<line class="${k}" x1="${T[0] - 6}" y1="${T[1] - 6}" x2="${T[0] + 6}" y2="${T[1] + 6}"/><line class="${k}" x1="${T[0] - 6}" y1="${T[1] + 6}" x2="${T[0] + 6}" y2="${T[1] - 6}"/>`;
+      s += `<g class="fig-u5-tyngdpunkt" data-x="${T[0]}" data-y="${T[1]}">${kryss('fig-u5-tp-kant')}${kryss('fig-u5-tp')}</g>`;
+      s += kText(S[0] + 34, S[1] - 14, 'kraft') + kText(P[0] - 30, P[1] - 14, 'motkraft');
+      s += ledare(T[0] + 4, T[1] + 8, T[0] + 30, T[1] + 52) + LT(T[0] + 34, T[1] + 62, 'gemensam tyngdpunkt', 'fig-vanster fig-halo');
+      s += LT(S[0], S[1] + 48, 'stjärnan', 'fig-mitt fig-halo') + LT(P[0] + 12, P[1] + 32, 'planeten', 'fig-hoger fig-halo');
+      H = T[1] + dp + 6;
+      beskr = 'En stjärna och en planet sedda uppifrån, på var sin sida om ett kryss, den gemensamma tyngdpunkten, som ligger närmare stjärnan. Planeten går i en stor bana runt krysset, stjärnan i en liten bana, ritad förstorad. ' +
+        'Två lika långa kraftpilar: kraften på stjärnan pekar mot planeten, och motkraften på planeten pekar mot stjärnan. Krafterna verkar på olika föremål och tar inte ut varandra.';
+    } else if (lage === 'planeter') {
+      // B1: solens kant till vänster och planeterna på rad, diametrarna i samma skala (km); avstånden inte i skala
+      struktur = true;
+      const D = [['Merkurius', 4879], ['Venus', 12104], ['Jorden', 12742], ['Mars', 6779], ['Jupiter', 139820], ['Saturnus', 116460], ['Uranus', 50724], ['Neptunus', 49244]];
+      const k = 82 / 139820, yc = 126, X = [54, 74, 96, 116, 186, 288, 362, 414];
+      s += `<path class="fig-u5-sol" d="M0 ${yc - 110} A300 300 0 0 1 0 ${yc + 110} Z"/>` + LT(2, 254, 'solen', 'fig-vanster fig-u5-matt');
+      const rng = slump(7); for (let i = 0; i < 14; i++) s += C(134 + rng() * 14, yc + rng() * 40, 1.2, 'fig-u5-asteroid');
+      D.forEach(([n, dk], i) => { const r = dk * k / 2, x = X[i];
+        if (n === 'Saturnus') s += `<ellipse class="fig-u5-ring" cx="${x}" cy="${yc}" rx="${f(r * 1.6)}" ry="${f(r * 0.4)}"/>`;
+        s += C(x, yc, Math.max(r, 1.4), 'fig-u5-planet fig-u5-p-' + i, `data-planet="${n}" data-diameter="${dk}" data-r="${f(r)}" data-cx="${x}"`); });
+      // namnen: de små planeterna växelvis över och under med ledare, de stora över
+      const N = [[54, 40, 'fig-mitt', -1], [74, 212, 'fig-mitt', 1], [104, 70, 'fig-mitt', -1], [118, 190, 'fig-vanster', 1], [186, 30, 'fig-mitt', -1], [288, 30, 'fig-mitt', -1], [362, 186, 'fig-mitt', 1], [414, 72, 'fig-hoger', -1]];
+      D.forEach(([n], i) => { const [tx, ty, ank] = N[i], r = D[i][1] * k / 2, x = X[i], ya = ty < yc ? yc - r - 3 : yc + r + 3, yb = ty < yc ? ty + 6 : ty - 19;
+        if (Math.abs(yb - ya) > 6) s += ledare(x, ya, tx === x || ank !== 'fig-mitt' ? x : tx, yb);
+        s += LT(tx, ty, n, ank + ' fig-halo', `data-namn="${n}"`); });
+      s += LT(141, 240, '(asteroidbältet)', 'fig-mitt fig-u5-matt fig-halo');
+      s += `<path class="fig-u5-klammer" d="M48 250 v8 h76 v-8"/><path class="fig-u5-klammer" d="M140 250 v8 h292 v-8"/>`;
+      s += LT(86, 282, 'stenplaneter', 'fig-mitt') + LT(286, 282, 'jätteplaneter', 'fig-mitt');
+      H = 290;
+      beskr = 'Solens kant till vänster och de åtta planeterna på rad åt höger, med storlekarna ungefär rätt i förhållande till varandra: Merkurius, Venus, Jorden och Mars är små stenplaneter, ' +
+        'sedan asteroidbältet, och sedan jätteplaneterna Jupiter (störst), Saturnus med ringarna, och Uranus och Neptunus, som är nästan lika stora. Avstånden är inte i skala.';
+    } else if (lage === 'varldsbilder') {
+      // B3: två världsbilder under varandra (namnen ryms inte i två halva bredder): bågar runt kroppen i mitten
+      struktur = true;
+      const panel = (y0, namn, mitt, kroppar) => { const cx = 30, cy = y0 + 70; let g = `<g class="fig-u5-varldsbild" data-varldsbild="${namn}" data-mitt="${mitt}">`;
+        g += LT(8, y0 + 21, namn, 'fig-vanster fig-u5-rubrik');
+        kroppar.forEach(([n, k], i) => { const R = 46 + i * (kroppar.length > 6 ? 46 : 62), x = cx + R; const ang = Math.asin(Math.min(1, 46 / R));
+          g += `<path class="fig-u5-bana" d="M${f(cx + R * Math.cos(ang))} ${f(cy - R * Math.sin(ang))} A${R} ${R} 0 0 1 ${f(cx + R * Math.cos(ang))} ${f(cy + R * Math.sin(ang))}"/>`;
+          g += k === 'stjarnor' ? [-36, -18, 0, 18].map(dy => `<path class="fig-u5-stjarnsymbol" d="M${f(cx + Math.sqrt(R * R - dy * dy))} ${f(cy + dy - 5)} l1.6 3.4 3.6 .5 -2.6 2.5 .6 3.6 -3.2 -1.7 -3.2 1.7 .6 -3.6 -2.6 -2.5 3.6 -.5 Z"/>`).join('')
+            : C(x, cy, k === 'sol' ? 9 : 5.5, k === 'sol' ? 'fig-u5-sol' : k === 'jord' ? 'fig-jorden' : 'fig-u5-planet', `data-kropp="${n}" data-r-bana="${R}"`);
+          if (k === 'jord' && namn === 'heliocentrisk') g += `<ellipse class="fig-u5-bana" cx="${x}" cy="${cy}" rx="12" ry="12"/>` + C(x + 12, cy - 1, 2.6, 'fig-u5-manen');
+          g += k === 'stjarnor' ? LT(436, cy + 40, n, 'fig-hoger fig-halo') : LT(x, i % 2 ? cy + 40 : cy - 16, n, 'fig-mitt fig-halo'); });
+        g += mitt === 'jorden' ? jorden5(cx, cy, 11) : C(cx, cy, 14, 'fig-u5-sol');
+        g += LT(cx, cy + 34, mitt, 'fig-mitt fig-halo');
+        return g + '</g>'; };
+      s += panel(0, 'geocentrisk', 'jorden', [['månen', 'mane'], ['Merkurius', 'p'], ['Venus', 'p'], ['solen', 'sol'], ['Mars', 'p'], ['Jupiter', 'p'], ['Saturnus', 'p'], ['stjärnorna', 'stjarnor']].slice(0, 8));
+      s += `<line class="fig-u5-skiljelinje" x1="8" y1="134" x2="432" y2="134"/>`;
+      s += panel(136, 'heliocentrisk', 'solen', [['Merkurius', 'p'], ['Venus', 'p'], ['jorden', 'jord'], ['Mars', 'p'], ['Jupiter', 'p'], ['Saturnus', 'p']]);
+      H = 272;
+      beskr = 'Två världsbilder. Överst den geocentriska: jorden i mitten, och runt den i cirklar månen, Merkurius, Venus, solen, Mars, Jupiter, Saturnus och ytterst stjärnorna. ' +
+        'Nederst den heliocentriska: solen i mitten, och runt den Merkurius, Venus, jorden med månen, Mars, Jupiter och Saturnus.';
+    } else if (lage === 'manfaser8') {
+      // B4: sedd ovanifrån, solljuset från vänster. Månen i åtta lägen runt jorden, den solbelysta halvan alltid åt vänster;
+      // utanför varje läge hur månen ser ut från norra halvklotet (fasIkon, samma räkning som manfaser), med namn
+      struktur = true;
+      const cx = 232, cy = 140, rB = 58, rY = 92, rm = 9, ri = 12;
+      [cy - 70, cy - 8, cy + 54].forEach(y => { s += sol5([4, y], [62, y], 'data-roll="solljus"'); });
+      s += LT(6, cy - 34, 'solljus', 'fig-vanster fig-u5-matt');
+      s += `<circle class="fig-u5-bana" cx="${cx}" cy="${cy}" r="${rB}"/>` + jorden5(cx, cy, 15, [-1, 0]);
+      const POS = { 0: [344, 147, 'fig-vanster'], 45: [317, 88, 'fig-vanster'], 90: [254, 30, 'fig-vanster'], 135: [147, 64, 'fig-hoger'], 180: [120, 147, 'fig-hoger'],
+        225: [147, 204, 'fig-hoger'], 270: [254, 236, 'fig-vanster'], 315: [317, 210, 'fig-vanster'] };
+      const NAMN = { 180: ['nymåne'], 225: ['växande', 'skära'], 270: ['första kvarteret', '(halvmåne)'], 315: ['växande'], 0: ['fullmåne'], 45: ['avtagande'], 90: ['sista kvarteret', '(halvmåne)'], 135: ['avtagande', 'skära'] };
+      [0, 45, 90, 135, 180, 225, 270, 315].forEach(v => { const a = v * GR, x = cx + rB * Math.cos(a), y = cy - rB * Math.sin(a), X = cx + rY * Math.cos(a), Y = cy - rY * Math.sin(a);
+        s += `<g class="fig-mane" data-vinkel="${v}" data-x="${f(x)}" data-y="${f(y)}">` + C(x, y, rm, 'fig-mane-mork') + `<path class="fig-mane-ljus" d="M${f(x)} ${f(y - rm)} A${rm} ${rm} 0 0 0 ${f(x)} ${f(y + rm)} Z"/></g>`;
+        s += fasIkon(X, Y, ri, v);
+        const n = NAMN[v], [tx, ty, ank] = POS[v];
+        s += `<g class="fig-u5-fasnamn" data-vinkel="${v}">` + n.map((r, i) => LT(tx, ty + i * LRAD, r, ank + ' fig-halo')).join('') + '</g>'; });
+      H = 282;
+      beskr = 'Månens faser sedda ovanifrån. Jorden i mitten och solljuset från vänster. Månen i åtta lägen runt jorden, alltid belyst på den halva som är vänd mot solen. Utanför varje läge hur månen ser ut från norra halvklotet: ' +
+        'nymåne, växande skära, första kvarteret (halvmåne), växande, fullmåne, avtagande, sista kvarteret (halvmåne) och avtagande skära.';
+    } else if (lage === 'arstider4') {
+      // B5: solen i mitten, jorden i fyra lägen på banan (sedd snett), axeln lutad 23,5° åt samma håll i alla fyra; namnen för
+      // norra halvklotet. Där norra halvklotet lutar mot solen är det sommarsolstånd (juni).
+      struktur = true;
+      const t = 23.5 * GR, cx = 220, cy = 138, rx = 150, ry = 62, rj = 16, n = [Math.sin(t), -Math.cos(t)];
+      s += `<ellipse class="fig-u5-bana" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
+      const jord = (v, namn) => { const a = v * GR, x = cx + rx * Math.cos(a), y = cy - ry * Math.sin(a), u0 = [cx - x, cy - y], ul = Math.hypot(...u0), u = [u0[0] / ul, u0[1] / ul];
+        return `<g class="fig-u5-arstid" data-vinkel="${v}" data-namn="${namn}">` + jorden5(x, y, rj, u) +
+          `<line class="fig-u5-jordaxel" data-lutning="23.5" x1="${f(x - n[0] * 26)}" y1="${f(y - n[1] * 26)}" x2="${f(x + n[0] * 26)}" y2="${f(y + n[1] * 26)}"/>` + LT(x + n[0] * 34, y + n[1] * 34 + 6, 'N', 'fig-mitt fig-u5-matt') + '</g>'; };
+      s += jord(90, 'vårdagjämning') + C(cx, cy, 24, 'fig-u5-sol') + LT(cx, cy + 7, 'solen', 'fig-mitt fig-u5-pa-solen') + jord(180, 'sommarsolstånd') + jord(0, 'vintersolstånd') + jord(270, 'höstdagjämning');
+      s += LT(cx, 24, 'vårdagjämning (mars)', 'fig-mitt fig-halo');
+      s += LT(8, cy + 44, 'sommarsolstånd', 'fig-vanster fig-halo') + LT(8, cy + 70, '(juni)', 'fig-vanster fig-halo');
+      s += LT(432, cy + 44, 'vintersolstånd', 'fig-hoger fig-halo') + LT(432, cy + 70, '(december)', 'fig-hoger fig-halo');
+      s += LT(cx, cy + ry + 52, 'höstdagjämning (september)', 'fig-mitt fig-halo');
+      H = cy + ry + 60;
+      beskr = 'Solen i mitten och jorden i fyra lägen runt den. Jordaxeln lutar lika mycket och åt samma håll i alla fyra lägena. För norra halvklotet: till vänster sommarsolstånd (juni), där norra halvklotet lutar mot solen, ' +
+        'framtill höstdagjämning (september), till höger vintersolstånd (december), där norra halvklotet lutar bort från solen, och bakom solen vårdagjämning (mars).';
+    } else if (lage === 'solvinkel') {
+      // B6: samma knippe (lika brett vinkelrätt mot strålarna) rakt och snett mot marken; den belysta ytan är b/sin(höjd)
+      struktur = true;
+      const b = 52, yM = 196, hojd = 36 * GR;
+      const panel = (x0, namn, rubrik, vinkel) => { const xm = x0 + (vinkel > 1.5 ? 104 : 146), u = [Math.cos(vinkel), Math.sin(vinkel)], w = b / Math.sin(vinkel), n = [-u[1], u[0]];   // u: nedåt längs strålarna (riktningen från himlen)
+        let g = `<g class="fig-u5-knippe" data-panel="${namn}" data-bredd="${b}" data-yta="${f(w)}">`;
+        g += `<line class="fig-bord" x1="${x0 + 4}" y1="${yM}" x2="${x0 + 204}" y2="${yM}"/>` + `<rect class="fig-u5-mark" x="${x0 + 4}" y="${yM}" width="200" height="10"/>`;
+        g += `<line class="fig-u5-belyst" data-belyst="${f(w)}" x1="${f(xm - w / 2)}" y1="${yM}" x2="${f(xm + w / 2)}" y2="${yM}"/>`;
+        [0, 1, 2, 3].forEach(i => { const off = -b / 2 + i * b / 3, P = [xm + n[0] * off, yM + n[1] * off], L = (vinkel > 1.5 ? 150 : 92) / u[1], A = [P[0] - u[0] * L, P[1] - u[1] * L];
+          // strålen slutar på marken: punkten där linjen genom A i riktning u når y = yM
+          const t = (yM - A[1]) / u[1]; g += sol5(A, [A[0] + u[0] * t, yM], `data-roll="stråle" data-i="${i}"`); });
+        g += `<line class="fig-u5-mattstreck" x1="${f(xm - u[0] * 70 - n[0] * b / 2)}" y1="${f(yM - u[1] * 70 - n[1] * b / 2)}" x2="${f(xm - u[0] * 70 + n[0] * b / 2)}" y2="${f(yM - u[1] * 70 + n[1] * b / 2)}" data-bredd="${b}"/>`;
+        g += LT(xm, yM + 38, rubrik[0], 'fig-mitt') + LT(xm, yM + 64, rubrik[1], 'fig-mitt');
+        return g + '</g>'; };
+      s += panel(4, 'rakt', ['sommar: energin', 'på en liten yta'], 90 * GR) + panel(228, 'snett', ['vinter: energin', 'sprids ut'], hojd);
+      H = yM + 72;
+      beskr = 'Två lika breda knippen solstrålar. Till vänster träffar knippet marken rakt och lyser upp en liten yta: sommar, energin på en liten yta. Till höger träffar samma knippe marken snett och lyser upp en större yta: vinter, energin sprids ut.';
+    } else if (lage === 'jordens-skydd') {
+      // B7: solen till vänster, jorden till höger. Magnetfältets linjer sammantryckta på solsidan och utdragna på bortsidan;
+      // solvindens partiklar böjs av runt magnetfältet. Atmosfären ett tunt skal; UV går rakt genom magnetfältet och det mesta
+      // stoppas i atmosfären.
+      struktur = true;
+      const E = [290, 140], rE = 26, rA = 33, mp = 70;
+      s += `<path class="fig-u5-sol" d="M0 ${E[1] - 120} A150 150 0 0 1 0 ${E[1] + 120} Z"/>` + LT(6, E[1] + 7, 'solen', 'fig-vanster fig-u5-pa-solen');
+      // fältlinjerna: dipol r = L sin²θ, på solsidan pressade (skalas ned), på bortsidan utdragna
+      [1.5, 2.2, 3.1].forEach((Lx, j) => { [-1, 1].forEach(sida => { const p = []; for (let th = 8; th <= 172; th += 4) { const r = Lx * rE * Math.pow(Math.sin(th * GR), 2), x = r * Math.sin(th * GR), y = r * Math.cos(th * GR);
+        const sx = sida < 0 ? Math.min(1, (mp - 4) / (Lx * rE)) * (0.92 - 0.04 * j) : 1 + 0.35 * j; p.push(f(E[0] + sida * x * sx) + ',' + f(E[1] - y)); }
+        s += `<polyline class="fig-u5-faltlinje" data-sida="${sida < 0 ? 'sol' : 'bort'}" points="${p.join(' ')}"/>`; }); });
+      // magnetopausen (gränsen) och solvindens partiklar som böjs av runt den
+      const mpPkt = th => { const r = mp * Math.pow(2 / (1 + Math.cos(th)), 0.6); return [E[0] - r * Math.cos(th), E[1] - r * Math.sin(th)]; };
+      [-1, 1].forEach(sg => [0, 1].forEach(j => { const d0 = 24 + j * 30, rg = mp + 12 + j * 14, p = [];
+        for (let x = 74; x < 432; x += 4) { const dx = x - E[0], ut = dx < 0 ? Math.sqrt(Math.max(rg * rg - dx * dx, 0)) : rg; p.push(f(x) + ',' + f(E[1] + sg * Math.max(d0, ut))); }
+        s += `<polyline class="fig-u5-solvind" data-solvind="${sg}${j}" points="${p.join(' ')}"/>`;
+        [0.18, 0.45].forEach(t => { const q = p[Math.floor(p.length * t)].split(',').map(Number); s += C(q[0], q[1], 2.6, 'fig-u5-partikel'); }); }));
+      s += C(E[0], E[1], rA, 'fig-u5-atmosfar', `data-r="${rA}"`) + jorden5(E[0], E[1], rE, [-1, 0], 'data-jorden=""');
+      s += vag5([84, E[1] - 4], [E[0] - rA + 2, E[1] - 4], 5, 13, 'fig-u5-uv', 'data-roll="uv"') + LT(84, E[1] - 16, 'UV', 'fig-vanster fig-u5-uv-text fig-halo');
+      s += LT(150, 24, 'magnetfältet: leder bort', 'fig-mitt fig-halo') + LT(150, 50, 'laddade partiklar', 'fig-mitt fig-halo') + ledare(196, 54, 252, 108);
+      s += LT(220, 234, 'atmosfären med ozonlagret: stoppar', 'fig-mitt fig-halo') + LT(220, 260, 'röntgen och det mesta av UV', 'fig-mitt fig-halo') + ledare(270, 220, E[0] - 10, E[1] + rA - 2);
+      s += LT(140, 206, 'solvinden', 'fig-mitt fig-u5-matt fig-halo');
+      H = 268;
+      beskr = 'Solen till vänster och jorden till höger. Runt jorden magnetfältets linjer, sammantryckta på solsidan och utdragna på bortsidan. Solvindens laddade partiklar böjs av runt magnetfältet. ' +
+        'Närmast jorden ett tunt skal, atmosfären med ozonlagret. UV-strålningen, en streckad violett våg, går rakt genom magnetfältet, och det mesta stoppas i atmosfären.';
+    } else if (lage === 'polarsken') {
+      // B8: solvinden från vänster, partiklarna följer magnetfältets linjer (dipol r = L sin²θ) ned mot områdena kring polerna
+      const E = [250, 150], rE = 24, Lf = 4;
+      s += `<path class="fig-u5-sol" d="M0 ${E[1] - 90} A120 120 0 0 1 0 ${E[1] + 90} Z"/>` + LT(2, E[1] + 7, 'solen', 'fig-vanster fig-u5-pa-solen');
+      const falt = (L, sida, data = '') => { const p = []; for (let th = 10; th <= 170; th += 3) { const r = L * rE * Math.pow(Math.sin(th * GR), 2); if (r < rE) continue; p.push(f(E[0] + sida * r * Math.sin(th * GR)) + ',' + f(E[1] - r * Math.cos(th * GR))); }
+        return `<polyline class="fig-u5-faltlinje" ${data} points="${p.join(' ')}"/>`; };
+      [2.5, Lf, 5.4].forEach(L => { s += falt(L, -1) + falt(L, 1); });
+      s += jorden5(E[0], E[1], rE, [-1, 0]);
+      // partikelbanan: från solvinden till fältlinjen L = Lf på solsidan, längs den mot nordpolen
+      const banP = []; for (let th = 90; th >= 32; th -= 2) { const r = Lf * rE * Math.pow(Math.sin(th * GR), 2); banP.push([E[0] - r * Math.sin(th * GR), E[1] - r * Math.cos(th * GR)]); }
+      const sl = banP[banP.length - 1];
+      s += `<polyline class="fig-u5-partikelbana" data-faltlinje="${Lf}" data-r0="${rE}" data-cx="${E[0]}" data-cy="${E[1]}" points="${[[56, E[1]], ...banP].map(p => f(p[0]) + ',' + f(p[1])).join(' ')}"/>`;
+      [banP[4], banP[12], banP[22]].forEach(p => { s += C(p[0], p[1], 3, 'fig-u5-partikel'); });
+      // norrsken kring polerna: gröna bågar strax ovanför ytan
+      [[-1, 'norr'], [1, 'soder']].forEach(([sg, n]) => { const a0 = (sg < 0 ? -90 : 90) - 36, a1 = (sg < 0 ? -90 : 90) + 36, r = rE + 5;
+        s += `<path class="fig-u5-norrsken" data-pol="${n}" d="M${f(E[0] + r * Math.cos(a0 * GR))} ${f(E[1] + r * Math.sin(a0 * GR))} A${r} ${r} 0 0 1 ${f(E[0] + r * Math.cos(a1 * GR))} ${f(E[1] + r * Math.sin(a1 * GR))}"/>`; });
+      s += borjaHar(92, 116, 'fig-mitt') + steg(1, 92, E[1], ['solvinden'], 0);
+      s += steg(2, 70, 28, ['partiklarna leds', 'mot polerna'], 1);
+      s += steg(3, 426, 28, ['100–300 km upp:', 'krockar med atomer'], -1);
+      s += steg(4, 426, 236, ['syre lyser grönt och rött,', 'kväve blått och lila'], -1);
+      nSteg = 4; H = 280;
+      beskr = 'Polarsken i fyra steg. 1: solvinden når jordens magnetfält. 2: laddade partiklar leds längs magnetfältets linjer ned mot områdena kring polerna. 3: 100–300 km upp krockar partiklarna med atomer och molekyler i atmosfären. ' +
+        '4: atomerna och molekylerna får energi och skickar ut den som ljus: syre lyser grönt och rött, kväve blått och lila.';
+    } else if (lage === 'formorkelser') {
+      // B9: två rader. Skuggorna räknas ur solens och kroppens radier: kärnskuggan mellan de yttre tangenterna (smalnar av),
+      // halvskuggan mellan de inre (vidgas). Överst jorden i mitten och månen i jordens kärnskugga (månförmörkelse, fullmåne);
+      // nederst månen i mitten och dess kärnskugga når en liten del av jorden (solförmörkelse, nymåne).
+      struktur = true;
+      const rad = (y0, namn, kropp, mal) => { const yc = y0 + 54, S = [0, yc], RS = 46, K = kropp, M = mal; let g = `<g class="fig-u5-formorkelse" data-formorkelse="${namn}" data-yc="${yc}">`;
+        // yttre tangenter (kärnskuggan) och inre (halvskuggan) från solen (S, RS) till kroppen (K.x, K.r)
+        const d = K.x - S[0], aY = Math.asin((RS - K.r) / d), aI = Math.asin((RS + K.r) / d), Lk = K.r / Math.tan(aY);   // kärnskuggans längd bakom kroppen
+        const tip = [K.x + K.r / Math.sin(aY), yc], band = namn === 'mane' ? [8, 127] : [129, 258];
+        g += `<clipPath id="fu5-skugga-${namn}"><rect x="0" y="${band[0]}" width="440" height="${band[1] - band[0]}"/></clipPath><g clip-path="url(#fu5-skugga-${namn})">`;
+        const tY = sg => [K.x - K.r * Math.sin(aY), yc + sg * K.r * Math.cos(aY)], sY = sg => [S[0] - RS * Math.sin(aY), yc + sg * RS * Math.cos(aY)];
+        const tI = sg => [K.x + K.r * Math.sin(aI), yc - sg * K.r * Math.cos(aI)], sI = sg => [S[0] + RS * Math.sin(aI), yc + sg * RS * Math.cos(aI)];
+        const xE = 440, halvY = sg => { const p = tI(sg), q = sI(sg), k = (p[1] - q[1]) / (p[0] - q[0]); return [xE, p[1] + k * (xE - p[0])]; };
+        g += `<polygon class="fig-u5-halvskugga" data-skugga="halv" points="${f(tI(1)[0])},${f(tI(1)[1])} ${f(halvY(1)[0])},${f(halvY(1)[1])} ${f(halvY(-1)[0])},${f(halvY(-1)[1])} ${f(tI(-1)[0])},${f(tI(-1)[1])}"/>`;
+        g += `<polygon class="fig-u5-karnskugga" data-skugga="karn" data-spets="${f(tip[0])}" points="${f(tY(1)[0])},${f(tY(1)[1])} ${f(tip[0])},${yc} ${f(tY(-1)[0])},${f(tY(-1)[1])}"/></g>`;
+        // solljuset: strålarna längs tangenterna (#c2410c)
+        [1, -1].forEach(sg => { g += sol5(sY(sg), tY(sg), 'data-roll="tangent"', false) + sol5(sI(sg), tI(sg), 'data-roll="tangent-inre"', false); });
+        g += `<path class="fig-u5-sol" d="M0 ${yc - RS} A${RS} ${RS} 0 0 1 0 ${yc + RS} Z"/>` + LT(4, yc + 7, 'solen', 'fig-vanster fig-u5-pa-solen');
+        g += (K.namn === 'jorden' ? jorden5(K.x, yc, K.r, [-1, 0], `data-kropp="jorden" data-x="${K.x}" data-r="${K.r}"`) : manen5(K.x, yc, K.r, `data-kropp="manen" data-x="${K.x}" data-r="${K.r}"`));
+        g += (M.namn === 'jorden' ? jorden5(M.x, yc, M.r, [-1, 0], `data-kropp="jorden" data-x="${M.x}" data-r="${M.r}"`) : manen5(M.x, yc, M.r, `data-kropp="manen" data-x="${M.x}" data-r="${M.r}" data-mal=""`));
+        return g + '</g>'; };
+      s += rad(14, 'mane', { namn: 'jorden', x: 220, r: 22 }, { namn: 'manen', x: 300, r: 7 });
+      s += LT(286, 30, 'kärnskugga', 'fig-mitt fig-halo') + ledare(300, 36, 300, 58) + LT(436, 26, 'halvskugga', 'fig-hoger fig-halo');
+      s += LT(220, 118, 'månförmörkelse: vid fullmåne', 'fig-mitt fig-halo');
+      s += `<line class="fig-u5-skiljelinje" x1="8" y1="128" x2="432" y2="128"/>`;
+      s += rad(136, 'sol', { namn: 'manen', x: 300, r: 8 }, { namn: 'jorden', x: 380, r: 30 });
+      s += LT(318, 154, 'kärnskugga', 'fig-mitt fig-halo') + LT(436, 244, 'halvskugga', 'fig-hoger fig-halo') + ledare(418, 228, 418, 212);
+      s += LT(220, 250, 'solförmörkelse: vid nymåne', 'fig-mitt fig-halo');
+      H = 258;
+      beskr = 'Två förmörkelser. Överst solen, jorden och månen på rad med jorden i mitten: jordens skugga faller på månen, en månförmörkelse vid fullmåne. ' +
+        'Nederst solen, månen och jorden på rad med månen i mitten: månens skugga faller på en liten del av jorden, en solförmörkelse vid nymåne. I båda är kärnskuggan och halvskuggan utmärkta.';
+    } else if (lage === 'kanon5') {
+      // B10: Newtons kanon, utan luftmotstånd. Banorna är räknade ur gravitationen (kägelsnitt med kanonen i en apsid):
+      // v = k · v_cirkel; k < 1 landar, k = 1 cirkel, 1 < k < √2 ellips, k ≥ √2 lämnar jorden.
+      const cx = 200, cy = 150, R = 74, r0 = 96, K = [0.5, 0.9, 1, 1.08, 1.5];
+      s += C(cx, cy, R, 'fig-jorden', 'data-jorden=""') + `<path class="fig-u5-berg" d="M${cx - 18} ${f(cy - R + 2)} L${cx} ${cy - r0} L${cx + 18} ${f(cy - R + 2)} Z"/>`;
+      s += `<rect class="fig-u5-kanon" x="${cx - 4}" y="${cy - r0 - 6}" width="20" height="7" rx="2"/>`;
+      K.forEach((k, i) => { const e = Math.abs(k * k - 1), p = r0 * k * k, pts = [];
+        for (let th = 0; th <= 359.5; th += 1) { const c = Math.cos(th * GR), r = k < 1 ? p / (1 - e * c) : p / (1 + e * c);
+          if (!(r > 0) || r > 640) break; const x = cx + r * Math.sin(th * GR), y = cy - r * Math.cos(th * GR);
+          if (k < 1 && r < R) { pts.push([x, y]); break; } pts.push([x, y]); if (x > 446 || y > 330 || x < -6) break; }
+        s += `<polyline class="fig-u5-bana-kula ${k === 1 ? 'fig-u5-cirkelbana' : ''}" data-k="${k}" data-bana="${i + 1}" data-r0="${r0}" data-R="${R}" data-cx="${cx}" data-cy="${cy}" points="${pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}"/>`; });
+      s += borjaHar(216, 140, 'fig-mitt');
+      s += steg(1, 222, 104, ['nära'], -1) + steg(2, 246, 166, ['längre bort'], -1);
+      s += steg(3, 52, 150, ['runt', 'jorden'], 0) + steg(4, 318, 252, ['ellips'], 1) + steg(5, 420, 196, ['lämnar', 'jorden'], -1);
+      s += LT(8, 22, 'luftmotståndet', 'fig-vanster fig-u5-matt') + LT(8, 48, 'bortses från', 'fig-vanster fig-u5-matt');
+      nSteg = 5; H = 290;
+      beskr = 'Newtons kanon i fem steg, utan luftmotstånd. Jorden är en cirkel med ett högt berg överst, och kanonen skjuter vågrätt. 1: med låg fart faller kulan ned nära berget. 2: med högre fart landar den längre bort. ' +
+        '3: med ännu högre fart kröker marken bort lika fort som kulan faller, och kulan går runt hela jorden i en bana. 4: med lite högre fart blir banan en ellips. 5: med för hög fart lämnar kulan jorden.';
+    } else if (lage === 'tidvatten') {
+      // B11: sedd ovanifrån. Vattenskalet är en oval med en upphöjning mot månen och en på andra sidan. Tre guldpilar på
+      // jordens mittlinje för månens dragningskraft, längden ∝ 1/avståndet² (räknat i figuren, förstärkt).
+      struktur = true;
+      const E = [170, 146], rE = 56, M = [404, 146], rM = 14, D = M[0] - E[0], L0 = 40;
+      s += `<ellipse class="fig-u5-vatten" data-rx="94" data-ry="66" cx="${E[0]}" cy="${E[1]}" rx="94" ry="66"/>` + C(E[0], E[1], rE, 'fig-u5-land') + manen5(M[0], M[1], rM, 'data-mane=""');
+      s += LT(M[0], M[1] + 42, 'månen', 'fig-mitt');
+      [[-rE, 'bortre'], [0, 'mitt'], [rE, 'narmast']].forEach(([dx, n]) => { const d_ = D - dx, L = L0 * (D * D) / (d_ * d_), x = E[0] + dx + (n === 'bortre' ? 4 : n === 'narmast' ? 4 : 0);
+        s += kraft5([x, E[1]], [x + L, E[1]], `data-kraft="${n}" data-avstand="${f(d_)}" data-langd="${f(L)}"`); });
+      s += LT(E[0] + 108, 48, 'flod', 'fig-mitt fig-halo') + LT(E[0] + 108, 74, '(upphöjning)', 'fig-mitt fig-halo') + ledare(E[0] + 100, 80, E[0] + 90, E[1] - 18);
+      s += LT(E[0] - 108, 228, 'flod', 'fig-mitt fig-halo') + LT(E[0] - 108, 254, '(upphöjning)', 'fig-mitt fig-halo') + ledare(E[0] - 100, 208, E[0] - 90, E[1] + 18);
+      s += LT(E[0], E[1] - 76, 'ebb', 'fig-mitt fig-halo') + LT(E[0], E[1] + 94, 'ebb', 'fig-mitt fig-halo');
+      H = 262;
+      beskr = 'Ebb och flod sedda ovanifrån. Jorden i mitten med ett vattenskal som är utdraget till en oval: en upphöjning mot månen och en på andra sidan, flod, och lägre vatten på sidorna, ebb. Månen till höger. ' +
+        'Tre kraftpilar på jordens mittlinje för månens dragningskraft: längst på sidan närmast månen, mellan i jordens mitt och kortast på bortre sidan.';
+    } else if (lage === 'raket') {
+      // B12: en raket som pekar åt höger, gaserna strömmar ut baktill. Två lika långa guldpilar på olika föremål.
+      struktur = true;
+      const y = 104, L = 70;
+      s += `<path class="fig-u5-gas" data-foremal="gaserna" d="M150 ${y - 16} Q110 ${y - 34} 40 ${y - 30} Q22 ${y} 40 ${y + 30} Q110 ${y + 34} 150 ${y + 16} Z"/>`;
+      s += `<g class="fig-u5-raketkropp" data-foremal="raketen"><path d="M150 ${y - 20} L330 ${y - 20} Q380 ${y - 18} 404 ${y} Q380 ${y + 18} 330 ${y + 20} L150 ${y + 20} Z"/>` +
+        `<path class="fig-u5-fena" d="M150 ${y - 20} L136 ${y - 42} L184 ${y - 20} Z"/><path class="fig-u5-fena" d="M150 ${y + 20} L136 ${y + 42} L184 ${y + 20} Z"/></g>`;
+      s += kraft5([270, y], [270 + L, y], 'data-kraft="framat" data-pa="raketen"') + kraft5([104, y], [104 - L, y], 'data-kraft="bakat" data-pa="gaserna"');
+      s += kText(282, y - 52, 'gaserna trycker raketen framåt', 'fig-mitt') + kText(150, y + 66, 'raketen trycker gaserna bakåt', 'fig-mitt');
+      H = y + 80;
+      beskr = 'En raket som pekar åt höger, med gaser som strömmar ut baktill. Två lika långa kraftpilar på två olika föremål: på gaserna en pil bakåt, raketen trycker gaserna bakåt, och på raketen en pil framåt, gaserna trycker raketen framåt.';
+    } else fel('universum: okänt läge ' + lage);
+    return { svg: ljudSvg(B, H, s, 'universum', lage, nSteg, struktur), beskrivning: d.beskrivning || beskr };
+  });
+  // </V-UNIVERSUM>
 
 })();
