@@ -590,6 +590,10 @@ Det som fanns förut ritas som förut.
   2026-11-26, arbetsorder 40, bara för just den figuren; `.figur-bild svg[data-ljus="em-spektrum"]` i `bok.css`, där
   gränsen är 48 %, så att figuren ryms på samma sida som stycket före den). Den logaritmiska axeln med sju områden,
   namn och exempel ovanför och under och text i 19 enheter behöver 342 enheter.
+- **Undantag: figurtyperna `ljud`, `ljus` och `universum` får ta upp till 38 % av sidhöjden** (`.figur-bild
+  svg[data-ljud]`, `svg[data-ljus]` och `svg[data-universum]` i `bok.css`; för `universum` godkänt av Joachim
+  2026-11-28, arbetsorder 41, samma undantag som Ljud och ljus). De ritar texten i 19 enheter, och med 38 % blir den
+  minst 14 px. Undantagen ovan för II D1 och IV D1 gäller fortfarande.
 - **Två paneler** (`fallande_hiss`, `jord_och_mane`; `paneler` i `figurer.js`): var panel är en egen svg, 220
   enheter bred. På datorn står de bredvid varandra lika stora som en figur på 440 enheter. Blir texten då under
   14 px (mobilen) staplas de under varandra, så stora att den minsta texten blir 14 px. Gränsen är 440 · 14 / minsta
@@ -627,7 +631,7 @@ Godkända av Joachim 2026-11-21 (arbetsorder 31). Klasserna står i `bokskal/bok
 - Kapitel 2, avsnitt II (arbetsorder 34, godkänt i arbetsorder 35): decibelstaplarna och exponeringsstaplarna i en
   neutral grå (inga riskfärger), tonomfångens staplar blågröna som hörselområdena, audiogrammets kurvor blågrön (normal),
   indigo (bullerskada) och brun streckad (ålder), gitarren och gungan i trä, stämgafflarna grå.
-- Kapitel 2, avsnitt III (arbetsorder 38, väntar på Joachims godkännande): strålarna som förut (`#c2410c`, heldragna
+- Kapitel 2, avsnitt III (arbetsorder 38, godkänt av Joachim 2026-11-30): strålarna som förut (`#c2410c`, heldragna
   modellstrålar med pil i ljusets riktning), normaler, optisk axel och skenbara förlängningar streckade, vatten, glas,
   linser, prismor och diamanten ljust blågrå, skuggor i dämpat bläck (helskugga mörk, halvskugga ljus), den varma luften
   i hägringen i allt ljusare gula skikt. Guld används inte.
@@ -638,7 +642,7 @@ Godkända av Joachim 2026-11-21 (arbetsorder 31). Klasserna står i `bokskal/bok
   som en streckad violett våg (osynligt), det blå ljuset i fluorescensen (IV D4) blått. Spektrumets områden utanför det
   synliga i två neutrala grå toner, staplar och energistaplar neutralt grå som II D1, termometrarnas vätska röd.
   Strålar som visar vägen (ögat, linser, kikare, mikroskop, kamera) är `#c2410c` som förut. Guld används inte.
-- Kraft och rörelse V Repetition: universum (arbetsorder 41, enligt ordern): kraftpilar guld (`pil`, som i hela
+- Kraft och rörelse V Repetition: universum (arbetsorder 41, enligt ordern, godkänt av Joachim 2026-11-30): kraftpilar guld (`pil`, som i hela
   kapitlet), solljus som strålar `#c2410c`, UV i B7 som en streckad violett våg (som IV D4), himlakropparna i neutrala
   toner (solen och stjärnorna dovt gula, planeterna grå, jorden ljust blå med natthalvan mörkare), tid och rörelse som
   tunna pilar i bläck. Det som inte är i skala står i bildtexten.
@@ -1962,5 +1966,10 @@ Arbetsorder 2026-11-23 (Samhällskunskap, *Inför slutprovet*), godkänd av Joac
     egen figurkontroll mot en kopia av `figurer.js`, ett fel i taget: 57 fel, alla fångade.
   - **Tabellen B2** står som två tabellblock på bildens plats, stenplaneterna och jätteplaneterna, med källans rader
     och ord: som ett block var den 110 % av sidhöjden i 1366 × 633, och motorn delar aldrig ett block.
+  - **Godkänt av Joachim 2026-11-28:** order 41, B2 som två tabeller, universumfigurernas höjd upp till 38 % (se
+    *Figurer*) och den röda markeringen för solens läge i A1 (`#b3261e`).
+  - **Godkänt av Joachim 2026-11-30:** figurernas färger och form (se *Färger*), etikettexterna i B10 ("nära",
+    "längre bort", "runt jorden", "ellips", "lämnar jorden"), B8 ("solvinden") och A1 (måtten), grundformerna
+    *Big Bang|big bang* och *Vintergatan|Vintergatan* och stor bokstav i första kolumnen i tabellen A6 (som IV B7).
   - **Kontrollerna:** ordagrant, strömformatskollen och grundformsregeln gäller avsnitt V, med fyra negativa prov
     (`--negativ=(V)`); ordningskollen (arbetsorder 39) prövar att kapitelindexet visar I–VI som länkar.
